@@ -97,7 +97,7 @@ const jsonLd = !hasFilters && !hasUnsupportedQuery && page === 1
   title={title}
   description={description}
   canonical={canonical}
-  robots={hasFilters || hasUnsupportedQuery || !pageIsValid ? 'noindex,follow' : undefined}
+  robots={hasFilters || hasUnsupportedQuery || !pageIsValid || jobsData.total === 0 ? 'noindex,follow' : undefined}
   jsonLd={jsonLd}
 >
   <div class="page-stack page-stack-market">
@@ -106,8 +106,8 @@ const jsonLd = !hasFilters && !hasUnsupportedQuery && page === 1
       <p class="market-lead">
         {jobsData.total > 0
           ? `${jobsData.total} vagas de emprego para Rio de Janeiro. Filtre por cargo, cidade e empresa — empregos RJ e vagas rio atualizadas.`
-          : 'Encontre oportunidades de trabalho no Rio de Janeiro. Use os filtros ou '}
-        {jobsData.total === 0 && <a href="/cidades">navegue por cidade</a>}
+          : 'Ainda não há resultados para exibir. Veja onde buscar trabalho pelos '}
+        {jobsData.total === 0 && <a href="https://www.gov.br/pt-br/servicos/buscar-emprego-no-sistema-nacional-de-emprego-sine">canais oficiais do SINE</a>}
         {jobsData.total === 0 && '.'}
       </p>
       <JobFilters {...filterQuery} />
