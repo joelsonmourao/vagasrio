@@ -27,6 +27,7 @@ try {
 const settings = await getSiteSettingsSafe();
 const brand = settings[SETTING_KEYS.siteName] || siteConfig.name;
 const jobCount = data.stats.activeJobs || data.stats.jobs || 0;
+const hasPublicJobs = jobCount > 0;
 const listingSeo = buildJobsListingSeo({
   total: jobCount,
   jobTitles: data.featuredJobs.map((j) => j.title),
@@ -66,10 +67,10 @@ const jsonLd = mergeJsonLd(
       Busque <strong>vagas Rio</strong>, <strong>empregos RJ</strong> e oportunidades por cargo e cidade.
       Grátis para candidatos em todo o estado do Rio de Janeiro{availabilitySuffix}
     </p>
-    <JobFilters compact />
+    {hasPublicJobs && <JobFilters compact />}
   </section>
 
-  <section class="home-section home-section-jobs">
+  {hasPublicJobs ? <section class="home-section home-section-jobs">
     <div class="section-head section-head-market">
       <h2>Vagas em destaque</h2>
       <a class="section-link" href="/vagas">Ver todas as vagas</a>
@@ -79,13 +80,28 @@ const jsonLd = mergeJsonLd(
     </div>
     {data.featuredJobs.length === 0 && (
       <p class="section-text">
-        Ainda não há vagas públicas ativas. <a href="/vagas">Explorar vagas</a> ou
-        <a href="/cidades">ver cidades</a>.
+        Ainda não há vagas em destaque. <a href="/vagas">Consulte a listagem completa</a>.
       </p>
     )}
-  </section>
+  </section> : <section class="home-section home-section-jobs" aria-labelledby="orientacao-busca">
+    <div class="section-head section-head-market">
+      <h2 id="orientacao-busca">Onde buscar emprego enquanto não há vagas no portal</h2>
+    </div>
+    <p class="section-text">Ainda não há vagas públicas ativas nesta plataforma. Você pode começar pelos canais oficiais:</p>
+    <ul>
+      <li>
+        <a href="https://www.gov.br/pt-br/servicos/buscar-emprego-no-sistema-nacional-de-emprego-sine">SINE / Emprega Brasil</a>:
+        entre com sua conta gov.br, atualize seu cadastro e confira as oportunidades compatíveis com seu perfil. O serviço também está na Carteira de Trabalho Digital.
+      </li>
+      <li>
+        <a href="https://trabalho.prefeitura.rio/">Secretaria Municipal de Trabalho e Renda do Rio</a>:
+        confira avisos da Prefeitura sobre o banco de oportunidades, a Central do Trabalhador e o Trabalha Rio.
+      </li>
+    </ul>
+    <p class="section-text">Antes de enviar documentos, confira o local de trabalho e se o processo ainda está aberto no canal oficial. A candidatura não deve exigir pagamento.</p>
+  </section>}
 
-  <section class="home-section">
+  {hasPublicJobs && <section class="home-section">
     <div class="section-head section-head-market">
       <h2>Empregos por cidade no RJ</h2>
       <a class="section-link" href="/cidades">Todas as cidades</a>
@@ -98,7 +114,7 @@ const jsonLd = mergeJsonLd(
     <p class="section-text" style="margin-top:12px">
       Prefere filtrar por área? <a href="/categorias">Ver vagas por categoria</a>.
     </p>
-  </section>
+  </section>}
 
   {data.recentPosts.length > 0 && (
     <section class="home-section">
