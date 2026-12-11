@@ -16,3 +16,13 @@ export function blogPostCanBeIndexed(
 ): boolean {
   return indexingOn && post.isIndexable !== false && !requiresEditorialReview(post.slug);
 }
+
+/** Oculta da vitrine somente o lote que exige revisão; não muda conteúdo salvo. */
+export function blogEditorialListFilter(postgres: boolean) {
+  const startsWith = { startsWith: BULK_EDITORIAL_PREFIX };
+  return {
+    NOT: {
+      slug: postgres ? { ...startsWith, mode: 'insensitive' as const } : startsWith,
+    },
+  };
+}
