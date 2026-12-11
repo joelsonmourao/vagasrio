@@ -13,8 +13,7 @@ try {
   cities = [];
 }
 
-const rjCities = cities.filter((c) => c.state === siteConfig.mainUf || !c.state);
-const withJobs = rjCities.filter((c) => c.jobCount > 0);
+const withJobs = cities.filter((c) => c.state === siteConfig.mainUf && c.jobCount > 0);
 const title = `Vagas de Emprego por Cidade no RJ | ${siteConfig.name}`;
 const description = `Encontre vagas de emprego por cidade no Rio de Janeiro: ${siteConfig.allowedCities.slice(0, 6).join(', ')} e mais. Portal ${siteConfig.name}.`;
 const jsonLd = mergeJsonLd(
@@ -29,7 +28,7 @@ const jsonLd = mergeJsonLd(
     '@context': 'https://schema.org',
     '@type': 'ItemList',
     name: 'Cidades com vagas no Rio de Janeiro',
-    itemListElement: rjCities.slice(0, 50).map((c, i) => ({
+    itemListElement: withJobs.slice(0, 50).map((c, i) => ({
       '@type': 'ListItem',
       position: i + 1,
       name: `Vagas em ${c.name}`,
@@ -38,7 +37,7 @@ const jsonLd = mergeJsonLd(
   },
 );
 ---
-<BaseLayout title={title} description={description} canonical={baseUrl('/cidades', settings)} jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} canonical={baseUrl('/cidades', settings)} robots={withJobs.length === 0 ? 'noindex,follow' : undefined} jsonLd={jsonLd}>
   <div class="page-stack page-stack-market">
     <section class="market-top">
       <h1 class="market-title">Vagas por cidade no RJ</h1>
@@ -48,17 +47,15 @@ const jsonLd = mergeJsonLd(
       </p>
     </section>
 
-    {rjCities.length === 0 ? (
-      <p class="section-text">Nenhuma cidade cadastrada ainda. <a href="/vagas">Ver todas as vagas</a>.</p>
+    {withJobs.length === 0 ? (
+      <p class="section-text">Ainda não há vagas públicas por cidade. <a href="/blog">Veja dicas de candidatura</a> ou consulte o <a href="https://www.gov.br/pt-br/servicos/buscar-emprego-no-sistema-nacional-de-emprego-sine">SINE oficial</a>.</p>
     ) : (
       <div class="city-grid city-grid-market">
-        {rjCities.map((c) => (
+        {withJobs.map((c) => (
           <a class="city-card" href={`/vagas/cidade/${c.slug}`}>
             <strong>{c.name}</strong>
             <span>
-              {c.jobCount > 0
-                ? `${c.jobCount} vaga${c.jobCount === 1 ? '' : 's'} de emprego`
-                : 'Sem vagas no momento'}
+              {`${c.jobCount} vaga${c.jobCount === 1 ? '' : 's'} de emprego`}
             </span>
           </a>
         ))}
