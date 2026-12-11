@@ -3,7 +3,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogCard from '../../components/BlogCard.astro';
 import Pagination from '../../components/Pagination.astro';
 import ListingMeta from '../../components/ListingMeta.astro';
-import EmptyState from '../../components/EmptyState.astro';
 import { articleList } from '../../lib/portal';
 import { baseUrl, siteConfig } from '../../lib/config';
 import { getSiteSettingsSafe } from '../../lib/site-settings';
@@ -86,7 +85,17 @@ const jsonLd = mergeJsonLd(
         {data.articles.map((article) => <BlogCard article={article} />)}
       </div>
     ) : (
-      <EmptyState title="Nenhum artigo publicado" message="Em breve publicaremos dicas de carreira." />
+      <section class="home-section" aria-labelledby="plano-candidatura">
+        <h2 id="plano-candidatura">Um plano prático para sua próxima candidatura no RJ</h2>
+        <p>As dicas do blog estão em revisão editorial. Enquanto isso, use este roteiro para encontrar anúncios reais, escolher os que cabem na sua rotina e registrar o que já enviou.</p>
+        <ol>
+          <li><strong>Comece por um canal oficial.</strong> Consulte o <a href="https://www.gov.br/pt-br/servicos/buscar-emprego-no-sistema-nacional-de-emprego-sine">serviço de busca do SINE</a>. O Ministério do Trabalho indica o Portal Emprega Brasil, o aplicativo Carteira de Trabalho Digital e os postos da rede como alternativas de atendimento.</li>
+          <li><strong>Confira o turno e o endereço antes de enviar.</strong> Município não é endereço: uma vaga que diz “Rio de Janeiro” pode ficar longe da sua estação ou exigir uma combinação diferente de ônibus, trem, metrô ou barca. Faça uma simulação de ida no horário de entrada e outra de volta no horário de saída. Inclua caminhada, transferência e margem para atraso no cálculo.</li>
+          <li><strong>Adapte uma parte do currículo.</strong> Para uma vaga de auxiliar administrativo que menciona planilhas e conferência, coloque perto do topo uma experiência real ligada a essas tarefas. Exemplo, só se for verdadeiro: “Atualizei a planilha de pedidos e conferi notas antes do envio”. Não invente números nem copie todas as palavras do anúncio.</li>
+          <li><strong>Guarde um comprovante sem dados sensíveis.</strong> Registre em uma linha a vaga, empresa, bairro ou município, canal oficial, data de envio e próximo passo. Se receber contato de outro número, consulte o site oficial antes de mandar documentos. Não pague por uma vaga e não compartilhe senha do gov.br ou código recebido por SMS.</li>
+        </ol>
+        <p><a href="/politica-editorial">Veja como as oportunidades e dicas são conferidas.</a></p>
+      </section>
     )}
 
     <Pagination page={data.page} totalPages={data.totalPages} basePath="/blog" />
