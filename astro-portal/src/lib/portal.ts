@@ -284,7 +284,7 @@ export async function citiesWithStats() {
 }
 
 export async function companiesWithStats() {
-  const publicJobFilter = publicJobPrismaFilter();
+  const publicJobFilter = { state: siteConfig.mainUf, ...publicJobPrismaFilter() };
   const companies = await prisma.company.findMany({
     where: { jobs: { some: publicJobFilter } },
     orderBy: { name: 'asc' },
