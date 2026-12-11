@@ -1,6 +1,7 @@
 import { prisma } from './db';
 import { siteConfig } from './config';
-import { containsFilter } from './prisma-filters';
+import { containsFilter, isPostgresDatabase } from './prisma-filters';
+import { blogEditorialListFilter } from './blog-indexing';
 import { matchesPartial } from './search-normalize';
 import { jobIsPubliclyVisible, normalizeApplyUrl, publicJobPrismaFilter } from './public-content';
 import { slugify, uniqueJobSlug } from './slug';
@@ -105,6 +106,7 @@ export function publicPostPrismaFilter(now = new Date()) {
     isActive: true,
     isIndexable: true,
     publishedAt: { lte: now },
+    ...blogEditorialListFilter(isPostgresDatabase()),
   };
 }
 
@@ -311,6 +313,7 @@ export async function articleList(opts: {
     Object.assign(where, {
       isActive: true,
       publishedAt: { lte: new Date() },
+      ...blogEditorialListFilter(isPostgresDatabase()),
     });
   } else if (opts.status === 'active') {
     where.isActive = true;
