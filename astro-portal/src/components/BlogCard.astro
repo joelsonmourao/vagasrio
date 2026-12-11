@@ -1,5 +1,6 @@
 ---
 import { formatDateBr } from '../lib/format';
+import { blogEditorialCover } from '../lib/blog-indexing';
 
 interface Props {
   article: {
@@ -12,7 +13,7 @@ interface Props {
   };
 }
 const { article } = Astro.props;
-const cover = article.featuredImage?.trim() || '';
+const cover = blogEditorialCover(article);
 ---
 <article class="entity-card blog-card blog-card-list card-hover">
   {cover && (

@@ -80,23 +80,38 @@ function jobWhereIndexable(includeIndexableColumn: boolean) {
   return withoutIndexable;
 }
 
+const CATALOG_PAGE_PATHS = new Set<string>([
+  '/vagas', '/cidades', '/empresas', '/categorias', `/vagas/estado/${siteConfig.mainUf.toLowerCase()}`,
+]);
+
 export async function fetchSitemapPages(): Promise<SitemapUrlEntry[]> {
   const timestamps = getStaticSiteTimestamps();
-  const staticPages = SITEMAP_PAGE_PATHS.map((path) => toEntry(path, timestamps));
+  const staticPages = SITEMAP_PAGE_PATHS
+    .filter((path) => !CATALOG_PAGE_PATHS.has(path))
+    .map((path) => toEntry(path, timestamps));
+  const where = { state: siteConfig.mainUf, ...publicJobPrismaFilter() };
 
   try {
-    const cats = await prisma.category.findMany({
-      where: {
-        slug: { not: '' },
-        jobs: { some: { state: siteConfig.mainUf, ...publicJobPrismaFilter() } },
-      },
-      select: { slug: true, createdAt: true },
-      orderBy: { name: 'asc' },
-    });
+    const [openJobs, cityCount, companyCount, cats] = await Promise.all([
+      prisma.job.count({ where }),
+      prisma.city.count({ where: { state: siteConfig.mainUf, jobs: { some: where } } }),
+      prisma.company.count({ where: { jobs: { some: where } } }),
+      prisma.category.findMany({
+        where: { slug: { not: '' }, jobs: { some: where } },
+        select: { slug: true, createdAt: true },
+        orderBy: { name: 'asc' },
+      }),
+    ]);
+    const publicCatalogPaths = [
+      ...(openJobs > 0 ? ['/vagas', `/vagas/estado/${siteConfig.mainUf.toLowerCase()}`] : []),
+      ...(cityCount > 0 ? ['/cidades'] : []),
+      ...(companyCount > 0 ? ['/empresas'] : []),
+      ...(cats.length > 0 ? ['/categorias'] : []),
+    ];
     const categoryPages = cats
       .filter((r) => isValidSlug(r.slug))
       .map((r) => toEntry(`/vagas/categoria/${r.slug}`, { createdAt: r.createdAt }));
-    return [...staticPages, ...categoryPages];
+    return [...staticPages, ...publicCatalogPaths.map((path) => toEntry(path, timestamps)), ...categoryPages];
   } catch {
     return staticPages;
   }

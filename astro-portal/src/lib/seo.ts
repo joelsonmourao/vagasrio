@@ -4,7 +4,7 @@ import { formatSchemaDateTime } from './datetime-brazil';
 import type { SiteSettingsMap } from './site-settings';
 import { excerpt } from './format';
 import { SETTING_KEYS } from './site-settings';
-import { blogPostCanBeIndexed } from './blog-indexing';
+import { blogEditorialCover, blogPostCanBeIndexed } from './blog-indexing';
 
 /**
  * Serializa JSON-LD para uso seguro dentro de <script>.
@@ -79,15 +79,11 @@ export function buildArticleSchema(
 ) {
   const publisherName = brandName(settings);
   const logo = settings?.[SETTING_KEYS.logoPath] || '/assets/img/logo-vagas-rj.svg';
-  const ogDefault = settings?.[SETTING_KEYS.ogImage] || '/assets/img/og-vagas-rj.png';
   const pageUrl = baseUrl(`/blog/${article.slug}`, settings);
   const aboutUrl = baseUrl('/sobre', settings);
   const logoUrl = logo.startsWith('http') ? logo : baseUrl(logo, settings);
-  let imageUrl = ogDefault.startsWith('http') ? ogDefault : baseUrl(ogDefault, settings);
-  if (article.featuredImage?.trim()) {
-    const img = article.featuredImage.trim();
-    imageUrl = img.startsWith('http') ? img : baseUrl(img, settings);
-  }
+  const cover = blogEditorialCover(article);
+  const imageUrl = cover ? (cover.startsWith('https://') ? cover : baseUrl(cover, settings)) : undefined;
 
   const plainBody = article.content ? htmlToPlainText(article.content) : '';
   const wordCount = plainBody ? plainBody.split(/\s+/).filter(Boolean).length : undefined;
@@ -137,8 +133,7 @@ export function buildArticleSchema(
       },
     },
     url: pageUrl,
-    image: [imageObject],
-    thumbnailUrl: imageUrl,
+    ...(imageUrl ? { image: [imageObject], thumbnailUrl: imageUrl } : {}),
     articleSection: article.category.name,
     keywords: [article.category.name, 'emprego RJ', 'vagas Rio de Janeiro', publisherName].join(', '),
     about: [
