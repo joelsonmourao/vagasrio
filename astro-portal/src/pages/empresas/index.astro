@@ -3,12 +3,13 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { companiesWithStats } from '../../lib/portal';
 import { baseUrl, siteConfig } from '../../lib/config';
 
-const companies = await companiesWithStats();
+const companies = (await companiesWithStats()).filter((company) => company.jobCount > 0);
 ---
 <BaseLayout
   title={`Empresas com vagas no Rio de Janeiro - ${siteConfig.name}`}
   description="Veja empresas com oportunidades abertas no estado do Rio de Janeiro."
   canonical={baseUrl('/empresas')}
+  robots={companies.length === 0 ? 'noindex,follow' : undefined}
 >
   <div class="page-stack">
     <header class="page-hero page-hero-compact">
@@ -34,8 +35,8 @@ const companies = await companiesWithStats();
 
     {companies.length === 0 && (
       <div class="empty-state empty-state-large">
-        <h3>Nenhuma empresa cadastrada</h3>
-        <p><a href="/vagas">Ver vagas</a></p>
+        <h3>Sem empresas com vaga aberta no portal</h3>
+        <p class="section-text">Não há vagas públicas de empresas no momento. <a href="/blog">Veja dicas de candidatura</a> ou consulte o <a href="https://www.gov.br/pt-br/servicos/buscar-emprego-no-sistema-nacional-de-emprego-sine">SINE oficial</a>.</p>
       </div>
     )}
   </div>
