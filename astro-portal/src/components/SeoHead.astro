@@ -9,7 +9,7 @@ interface Props {
   robots?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   siteName?: string;
-  ogImage?: string;
+  ogImage?: string | null;
   faviconPath?: string;
   gscVerification?: string;
   gaCode?: string;
@@ -45,7 +45,9 @@ const {
 } = Astro.props;
 
 const brand = siteName?.trim() || siteConfig.name;
-const imageUrl = ogImage?.startsWith('http') ? ogImage : absoluteUrl(ogImage || '/assets/img/og-vagas-rj.png');
+const imageUrl = ogImage === null
+  ? undefined
+  : (ogImage?.startsWith('http') ? ogImage : absoluteUrl(ogImage || '/assets/img/og-vagas-rj.png'));
 const favicon = faviconPath?.startsWith('http') ? faviconPath : absoluteUrl(faviconPath);
 const ldJson = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 
@@ -71,18 +73,22 @@ const loadGaStandard = marketingConsent && gaCode && !gaCode.includes('<script')
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
-<meta property="og:image" content={imageUrl} />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+{imageUrl && <meta property="og:image" content={imageUrl} />}
+{imageUrl && ogType !== 'article' && (
+  <>
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+  </>
+)}
 <meta property="og:locale" content="pt_BR" />
 <meta property="og:site_name" content={brand} />
 {ogType === 'article' && publishedTime && <meta property="article:published_time" content={publishedTime} />}
 {ogType === 'article' && modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
 {ogType === 'article' && articleSection && <meta property="article:section" content={articleSection} />}
-<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
-<meta name="twitter:image" content={imageUrl} />
+{imageUrl && <meta name="twitter:image" content={imageUrl} />}
 {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
 {verifiedAdsenseClient && <meta name="google-adsense-account" content={verifiedAdsenseClient} />}
 <link rel="icon" href={favicon} type="image/svg+xml" />
