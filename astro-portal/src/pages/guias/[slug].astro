@@ -28,7 +28,7 @@ const jsonLd = mergeJsonLd(articleSchema, buildBreadcrumbSchema([
 ], settings));
 const related = reviewedGuides.filter((item) => item.slug !== guide.slug).slice(0,3);
 ---
-<BaseLayout title={guide.title} description={guide.description} canonical={canonical} jsonLd={jsonLd}>
+<BaseLayout title={guide.title} description={guide.description} canonical={canonical} jsonLd={jsonLd} ogType="article" publishedTime={reviewedGuideDate} modifiedTime={reviewedGuideDate}>
   <nav class="breadcrumb" aria-label="Navegação"><a href="/">Início</a><span>/</span><a href="/blog">Dicas de emprego</a><span>/</span><span>{guide.title}</span></nav>
   <div class="article-page">
     <div class="article-page-grid">
