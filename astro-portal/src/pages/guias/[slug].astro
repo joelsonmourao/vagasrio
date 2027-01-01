@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { reviewedGuideDate, reviewedGuides } from '../../lib/reviewed-guides-rj';
+import { formatGuideDate, relatedGuides, reviewedGuides } from '../../lib/reviewed-guides-rj';
 import { baseUrl, siteConfig } from '../../lib/config';
 import { getSiteSettingsSafe } from '../../lib/site-settings';
 import { buildBreadcrumbSchema, mergeJsonLd } from '../../lib/seo';
@@ -14,8 +14,8 @@ const articleSchema = {
   '@type': 'Article',
   headline: guide.title,
   description: guide.description,
-  datePublished: reviewedGuideDate,
-  dateModified: reviewedGuideDate,
+  datePublished: guide.publishedOn,
+  dateModified: guide.publishedOn,
   mainEntityOfPage: canonical,
   author: {'@type':'Organization', name: `Redação ${siteConfig.name}`},
   publisher: {'@type':'Organization', name: siteConfig.name, url: baseUrl('/', settings)},
@@ -26,9 +26,9 @@ const jsonLd = mergeJsonLd(articleSchema, buildBreadcrumbSchema([
   {name:'Dicas de emprego', path:'/blog'},
   {name:guide.title, path:`/guias/${guide.slug}`},
 ], settings));
-const related = reviewedGuides.filter((item) => item.slug !== guide.slug).slice(0,3);
+const related = relatedGuides(guide);
 ---
-<BaseLayout title={guide.title} description={guide.description} canonical={canonical} jsonLd={jsonLd} ogType="article" publishedTime={reviewedGuideDate} modifiedTime={reviewedGuideDate}>
+<BaseLayout title={guide.title} description={guide.description} canonical={canonical} jsonLd={jsonLd} ogType="article" publishedTime={guide.publishedOn} modifiedTime={guide.publishedOn}>
   <nav class="breadcrumb" aria-label="Navegação"><a href="/">Início</a><span>/</span><a href="/blog">Dicas de emprego</a><span>/</span><span>{guide.title}</span></nav>
   <div class="article-page">
     <div class="article-page-grid">
@@ -36,7 +36,7 @@ const related = reviewedGuides.filter((item) => item.slug !== guide.slug).slice(
         <header class="panel article-header">
           <p class="article-meta-kicker">Guia de carreira · Rio de Janeiro</p>
           <h1>{guide.title}</h1>
-          <p class="article-byline">Redação {siteConfig.name} · <time datetime={reviewedGuideDate}>31/12/2026</time></p>
+          <p class="article-byline">Redação {siteConfig.name} · <time datetime={guide.publishedOn}>{formatGuideDate(guide.publishedOn)}</time></p>
           <p class="article-deck">{guide.description}</p>
         </header>
         <div class="panel prose article-body">
