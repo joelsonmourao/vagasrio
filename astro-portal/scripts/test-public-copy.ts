@@ -359,3 +359,45 @@ assert.doesNotMatch(publicAppSource, /localStorage\.getItem\(consentKey\)/);
 for (const route of ['contato', 'politica-de-privacidade', 'politica-de-cookies', 'termos-de-uso']) {
   assert.match(readFileSync(new URL(`../src/pages/${route}.astro`, import.meta.url), 'utf8'), /<BaseLayout suppressAds\b/);
 }
+
+// Exercita o comportamento no navegador com DOM e cookie simulados, sem rede.
+import { runInNewContext } from 'node:vm';
+function simulateConsent(initialCookie: string, legacyStorage: string | null = null) {
+  const listeners = new Map<string, () => void>();
+  const visible = new Set<string>();
+  let cookie = initialCookie;
+  let reloads = 0;
+  let focused = false;
+  let oldStorage = legacyStorage;
+  const banner = { classList: { add: (name: string) => visible.add(name), remove: (name: string) => visible.delete(name) } };
+  const btn = (name: string) => ({ addEventListener: (_: string, fn: () => void) => listeners.set(name, fn), focus: () => { focused = true; } });
+  const controls: Record<string, unknown> = { 'cookie-banner': banner, 'cookie-accept': btn('accept'), 'cookie-refuse': btn('refuse') };
+  const document = {
+    get cookie() { return cookie; }, set cookie(v: string) { cookie = v.split(';')[0]; },
+    getElementById: (id: string) => controls[id] ?? null,
+    querySelectorAll: (s: string) => s === '[data-cookie-preferences]' ? [btn('preferences')] : [],
+    querySelector: () => null, addEventListener: () => {},
+    body: { classList: { remove: () => {} }, style: { removeProperty: () => {} } },
+  };
+  const window = { location: { protocol: 'https:', reload: () => { reloads++; } }, matchMedia: () => ({ matches: false, addEventListener: () => {} }), addEventListener: () => {} };
+  runInNewContext(publicAppSource, { document, window, localStorage: { getItem: () => oldStorage, removeItem: () => { oldStorage = null; } } });
+  return { isVisible: () => visible.has('show'), getCookie: () => cookie, reloads: () => reloads, focused: () => focused, click: (name: string) => listeners.get(name)?.() };
+}
+const staleConsent = simulateConsent('', '1');
+assert.ok(staleConsent.isVisible(), 'cookie expirado requer nova escolha, não confiança em localStorage antigo');
+staleConsent.click('refuse');
+assert.equal(staleConsent.getCookie(), 'portal_vagas_cookie_ok=0');
+assert.equal(staleConsent.reloads(), 0);
+assert.equal(staleConsent.isVisible(), false);
+const priorConsent = simulateConsent('portal_vagas_cookie_ok=1');
+assert.equal(priorConsent.isVisible(), false);
+priorConsent.click('preferences');
+assert.equal(priorConsent.isVisible(), true);
+assert.equal(priorConsent.focused(), true);
+priorConsent.click('refuse');
+assert.equal(priorConsent.getCookie(), 'portal_vagas_cookie_ok=0');
+assert.equal(priorConsent.reloads(), 1, 'revogação deve descarregar scripts ativos por uma nova navegação');
+const freshConsent = simulateConsent('');
+freshConsent.click('accept');
+assert.equal(freshConsent.getCookie(), 'portal_vagas_cookie_ok=1');
+assert.equal(freshConsent.reloads(), 1);
