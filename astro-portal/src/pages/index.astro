@@ -65,8 +65,7 @@ const jsonLd = mergeJsonLd(
     <p class="market-kicker">{brand} · Empregos no Rio de Janeiro</p>
     <h1 class="market-title">Vagas de emprego no Rio de Janeiro</h1>
     <p class="market-lead">
-      Busque <strong>vagas Rio</strong>, <strong>empregos RJ</strong> e oportunidades por cargo e cidade.
-      Grátis para candidatos em todo o estado do Rio de Janeiro{availabilitySuffix}
+      {hasPublicJobs ? <>Consulte oportunidades por cargo e cidade, gratuitamente{availabilitySuffix}</> : <>Ainda não há anúncios públicos ativos. Encontre canais oficiais e guias para preparar sua próxima candidatura no Rio de Janeiro.</>}
     </p>
     {hasPublicJobs && <JobFilters compact />}
   </section>
