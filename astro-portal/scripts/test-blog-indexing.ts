@@ -72,6 +72,8 @@ assert.match(guideRoute, /status: 404/);
 const archivedRoute = readFileSync(new URL('../src/pages/blog/[slug].astro', import.meta.url), 'utf8');
 assert.match(archivedRoute, /inReview \? \([\s\S]+Guia temporariamente indisponível[\s\S]+\) : <div class="article-page">[\s\S]+set:html=\{article.content\}/);
 assert.match(archivedRoute, /inReview \? undefined : buildArticleSchema/);
+assert.match(archivedRoute, /if \(inReview\) Astro\.response\.status = 410/);
+assert.match(archivedRoute, /suppressAds=\{inReview\}/);
 const sitemap = readFileSync(new URL('../src/lib/sitemap-data.ts', import.meta.url), 'utf8');
 assert.match(sitemap, /reviewedGuides\.map\(\(guide\) => toEntry\(\x60\/guias\//);
 console.log('reviewed-guides: ok');
