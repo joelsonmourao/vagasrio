@@ -21,6 +21,7 @@ interface Props {
   publishedTime?: string;
   modifiedTime?: string;
   articleSection?: string;
+  suppressAds?: boolean;
 }
 
 const props = Astro.props;
@@ -47,7 +48,7 @@ const canonicalAbsolute = props.canonical
       gscVerification={settings[SETTING_KEYS.gscVerification]}
       gaCode={settings[SETTING_KEYS.gaCode]}
       adsenseClient={settings[SETTING_KEYS.adsenseClient]}
-      adsenseEnabled={isAdsenseEnabled(settings)}
+      adsenseEnabled={!props.suppressAds && isAdsenseEnabled(settings)}
       adsenseScript={settings[SETTING_KEYS.adsenseScript]}
       marketingConsent={marketingConsent}
       ogType={props.ogType || 'website'}
