@@ -68,6 +68,7 @@ const jsonLd = mergeJsonLd(
   robots={robots}
   jsonLd={jsonLd}
   ogType={inReview ? 'website' : 'article'}
+  suppressAds={inReview}
   ogImage={ogImage ?? null}
   publishedTime={inReview ? undefined : formatSchemaDateTime(article.publishedAt)}
   modifiedTime={inReview ? undefined : formatSchemaDateTime(article.updatedAt)}
@@ -82,7 +83,7 @@ const jsonLd = mergeJsonLd(
   {inReview ? (
     <section class="panel article-review-note">
       <h1>Guia temporariamente indisponível</h1>
-      <p>O texto antigo “{article.title}” está em revisão e foi retirado da leitura pública. Nenhum dado do artigo foi apagado. Consulte os guias revisados abaixo.</p>
+      <p>O texto antigo “{article.title}” está em revisão e foi retirado da leitura pública. Consulte os guias revisados abaixo.</p>
       <ReviewedGuides />
     </section>
   ) : <div class="article-page">
