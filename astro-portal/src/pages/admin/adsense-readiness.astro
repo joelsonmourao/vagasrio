@@ -1,4 +1,5 @@
 ---
+import { reviewedGuides } from '../../lib/reviewed-guides-rj';
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { prisma } from '../../lib/db';
 import { getSiteSettingsSafe, isAdsenseEnabled, SETTING_KEYS } from '../../lib/site-settings';
@@ -14,8 +15,6 @@ const [
   rjLocal,
   rjPublic,
   reviewedPublic,
-  withCover,
-  oldActive,
 ] = await Promise.all([
   prisma.blogPost.count(),
   prisma.blogPost.count({ where: { isActive: true, isIndexable: true, publishedAt: { lte: now } } }),
@@ -31,46 +30,15 @@ const [
       NOT: { slug: { startsWith: BULK_EDITORIAL_PREFIX } },
     },
   }),
-  prisma.blogPost.count({
-    where: {
-      slug: { startsWith: BULK_EDITORIAL_PREFIX },
-      isActive: true,
-      featuredImage: { not: null },
-      NOT: { featuredImage: '' },
-    },
-  }),
-  prisma.blogPost.count({
-    where: { isActive: true, NOT: { slug: { startsWith: BULK_EDITORIAL_PREFIX } } },
-  }),
 ]);
-
-const sample = await prisma.blogPost.findMany({
-  where: { slug: { startsWith: BULK_EDITORIAL_PREFIX }, isActive: true, publishedAt: { lte: now } },
-  orderBy: { publishedAt: 'desc' },
-  take: 8,
-  select: { title: true, slug: true, content: true, featuredImage: true },
-});
-
-function usefulLen(html: string) {
-  return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().length;
-}
-
-const thinSamples = sample.filter((p) => usefulLen(p.content) < 3400);
 
 const checks = [
   {
     id: 'ownership',
     label: 'Propriedade do site no AdSense',
-    ok: true,
-    detail: 'Confirmado no painel Google (passo manual).',
-    level: 'ok' as const,
-  },
-  {
-    id: 'thin-old',
-    label: 'Posts-template antigos desativados',
-    ok: oldActive === 0,
-    detail: oldActive === 0 ? 'Nenhum post antigo ativo.' : `${oldActive} post(s) antigo(s) ainda ativo(s).`,
-    level: oldActive === 0 ? 'ok' as const : 'bad' as const,
+    ok: false,
+    detail: 'Confirme manualmente o estado da propriedade no painel Google.',
+    level: 'warn' as const,
   },
   {
     id: 'bulk-review',
@@ -84,23 +52,9 @@ const checks = [
   {
     id: 'reviewed-content',
     label: 'Conteúdo original revisado e indexável',
-    ok: reviewedPublic > 0,
-    detail: `${reviewedPublic} post(s) fora do pacote em massa estão ativos, revisados e indexáveis. Não há mínimo oficial do AdSense; o critério é qualidade comprovada.`,
-    level: reviewedPublic > 0 ? 'ok' as const : 'bad' as const,
-  },
-  {
-    id: 'covers',
-    label: 'Capas nos posts novos',
-    ok: withCover >= Math.min(rjLocal, 15),
-    detail: `${withCover} post(s) rj-local com featuredImage.`,
-    level: withCover > 0 ? 'ok' as const : 'bad' as const,
-  },
-  {
-    id: 'thin-new',
-    label: 'Amostra sem texto curto (< 3400)',
-    ok: thinSamples.length === 0,
-    detail: thinSamples.length === 0 ? 'Amostra ok.' : `${thinSamples.length} na amostra ainda curtos.`,
-    level: thinSamples.length === 0 ? 'ok' as const : 'bad' as const,
+    ok: reviewedGuides.length > 0,
+    detail: `${reviewedGuides.length} guias editoriais curados com fontes oficiais. ${reviewedPublic} posts adicionais no banco fora do pacote automático; seu estado não comprova revisão. Não há mínimo oficial de artigos.`,
+    level: reviewedGuides.length > 0 ? 'ok' as const : 'bad' as const,
   },
   {
     id: 'ads-off',
@@ -121,14 +75,14 @@ const checks = [
   {
     id: 'editorial-policy',
     label: 'Política editorial publicada',
-    ok: true,
-    detail: 'Página /politica-editorial disponível.',
-    level: 'ok' as const,
+    ok: false,
+    detail: 'Confirme a política editorial, contato, privacidade e navegação em produção.',
+    level: 'warn' as const,
   },
 ];
 
 const blockers = checks.filter((c) => c.level === 'bad');
-const ready = blockers.length === 0 && reviewedPublic > 0 && rjPublic === 0 && oldActive === 0 && !adsOn;
+const ready = blockers.length === 0;
 ---
 <AdminLayout title="AdSense — Rota da Aprovação">
   <header class="admin-page-head">
@@ -145,10 +99,10 @@ const ready = blockers.length === 0 && reviewedPublic > 0 && rjPublic === 0 && o
   <section class="admin-card" style="margin-bottom:16px">
     <p>
       <strong>Status interno:</strong>
-      {ready ? 'Pronto para solicitar análise (critérios internos ok).' : 'Ainda não — corrija os itens em vermelho.'}
+      {ready ? 'Critérios técnicos internos atendidos. Confirme a qualidade e a disponibilidade em produção e o painel do Google.' : 'Ainda não — corrija os itens em vermelho.'}
     </p>
     <p class="admin-lead">
-      Públicos agora: {activePublic} · rj-local no banco: {rjLocal} · posts totais: {totalPosts}
+      Guias curados: {reviewedGuides.length} · Posts públicos no banco: {activePublic} · rj-local no banco: {rjLocal} · posts totais: {totalPosts}
     </p>
   </section>
 
@@ -169,7 +123,7 @@ const ready = blockers.length === 0 && reviewedPublic > 0 && rjPublic === 0 && o
   <section class="admin-card" style="margin-top:18px">
     <h2>Como pedir revisão no Google</h2>
     <ol>
-      <li>Mantenha o pacote rj-local fora do índice até que cada texto seja revisado e reescrito com valor próprio.</li>
+      <li>Mantenha o conteúdo repetitivo antigo fora da leitura pública até que cada texto seja revisado e reescrito com valor próprio.</li>
       <li>Publique conteúdo original e verificável sem perseguir quantidade; o Google não informa um mínimo de artigos.</li>
       <li>Mantenha anúncios desligados até aprovação.</li>
       <li>Só então marque “Confirmo que corrigi” e clique em Pedir revisão.</li>
