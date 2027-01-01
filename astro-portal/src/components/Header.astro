@@ -5,12 +5,16 @@ import { getSiteSettingsSafe, SETTING_KEYS } from '../lib/site-settings';
 const settings = await getSiteSettingsSafe();
 const logoSrc = settings[SETTING_KEYS.logoPath] || '/assets/img/logo-vagas-rj.svg';
 const path = Astro.url.pathname;
-const nav = [
+const { hasPublicCatalog = false } = Astro.props;
+const catalog = [
   { href: '/vagas', label: 'Vagas' },
   { href: '/cidades', label: 'Cidades' },
   { href: '/categorias', label: 'Áreas' },
   { href: '/empresas', label: 'Empresas' },
-  { href: '/blog', label: 'Dicas' },
+  ];
+const nav = [
+  { href: '/blog', label: 'Guias de emprego' },
+  ...(hasPublicCatalog ? catalog : [{ href: '/vagas', label: 'Consultar vagas' }]),
   { href: '/sobre', label: 'Sobre' },
 ];
 ---
@@ -27,12 +31,12 @@ const nav = [
       {nav.map((item) => (
         <a
           href={item.href}
-          class:list={{ active: path === item.href || (item.href !== '/' && path.startsWith(item.href)) }}
+          class:list={{ active: path === item.href || (item.href !== '/' && path.startsWith(item.href)) || (item.href === '/blog' && path.startsWith('/guias/')) }}
         >
           {item.label}
         </a>
       ))}
-      <a class="btn btn-sm btn-nav" href="/vagas">Buscar emprego</a>
+      <a class="btn btn-sm btn-nav" href={hasPublicCatalog ? "/vagas" : "/guias/buscar-emprego-nos-canais-oficiais-rj"}>{hasPublicCatalog ? "Buscar emprego" : "Onde buscar emprego"}</a>
     </nav>
   </div>
 </header>
