@@ -47,7 +47,7 @@ export const institutionalPages: Record<string, { title: string; description: st
     description:
       'Política de privacidade do Vagas RJ RIO: dados coletados, cookies, Google Analytics, Google AdSense e seus direitos.',
     html: `
-<p>Esta Política de Privacidade descreve como o <strong>Vagas RJ RIO</strong> trata informações quando você visita nosso site. Ao continuar navegando, você declara ter lido este documento.</p>
+<p>Esta Política de Privacidade descreve como o <strong>Vagas RJ RIO</strong> trata informações quando você visita nosso site. A navegação não constitui consentimento para cookies não essenciais; sua escolha pode ser alterada a qualquer momento na Política de Cookies.</p>
 <h2>Quem somos</h2>
 <p>O Vagas RJ RIO é um portal de divulgação de vagas de emprego no Rio de Janeiro (RJ). Para contato: <a href="mailto:contato@vagasrj.rio.br">contato@vagasrj.rio.br</a> ou <a href="/contato">/contato</a>.</p>
 <h2>Dados que podemos tratar</h2>
@@ -60,9 +60,10 @@ export const institutionalPages: Record<string, { title: string; description: st
 <h2>Envio do formulário de contato</h2>
 <p>O formulário utiliza o serviço FormSubmit para encaminhar nome, e-mail, assunto e mensagem ao endereço oficial do portal. Esses dados são enviados somente quando você aciona o botão de envio. Se preferir não utilizar esse intermediário, escreva diretamente para <a href="mailto:contato@vagasrj.rio.br">contato@vagasrj.rio.br</a>.</p>
 <h2>Google Analytics</h2>
-<p>Podemos utilizar o Google Analytics para entender o uso do site (páginas mais visitadas, origem do tráfego). O Google pode processar dados conforme sua própria política. Você pode instalar a extensão de opt-out do Google ou gerenciar cookies no navegador.</p>
+<p>Podemos utilizar o Google Analytics, quando configurado e autorizado, para entender o uso do site (páginas mais visitadas, origem do tráfego). O navegador pode compartilhar com o Google informações como URL visitado, endereço IP, cookies e outros identificadores para medição, segurança e melhoria dos serviços. O Google trata esses dados conforme suas próprias políticas. Consulte a <a href="https://policies.google.com/privacy?hl=pt-BR">Política de Privacidade do Google</a>.</p>
 <h2>Google AdSense e publicidade</h2>
-<p>Podemos exibir anúncios do <strong>Google AdSense</strong>. Nesse caso, o Google e seus parceiros podem usar cookies para personalizar ou medir anúncios, conforme suas configurações em <a href="https://adssettings.google.com" rel="noopener noreferrer" target="_blank">adssettings.google.com</a>. O arquivo <a href="/ads.txt">ads.txt</a> do domínio identifica o editor autorizado quando configurado.</p>
+<p>Podemos exibir anúncios do <strong>Google AdSense</strong> quando a publicidade estiver ativa e o consentimento aplicável tiver sido obtido. Nesse caso, o Google e outros fornecedores de publicidade podem gravar e ler cookies no navegador, usar web beacons (pixels de medição), endereços IP e outros identificadores e receber informações sobre as páginas visitadas e a interação com anúncios. Esses dados podem ser usados e compartilhados com parceiros de publicidade para disponibilizar e medir anúncios, proteger contra fraude e, quando permitido pelas preferências e pelo consentimento, personalizar a publicidade. Consulte <a href="https://policies.google.com/technologies/partner-sites?hl=pt-BR">como o Google usa informações de sites e apps que utilizam seus serviços</a> e as <a href="https://adssettings.google.com" rel="noopener noreferrer" target="_blank">configurações de anúncios do Google</a>. O arquivo <a href="/ads.txt">ads.txt</a> identifica o editor autorizado quando configurado.</p>
+<p>Para rever ou retirar o consentimento local, abra a <a href="/politica-de-cookies">Política de Cookies</a> e selecione “Alterar minhas preferências de cookies”. Quando o Google apresentar seu aviso de consentimento de publicidade, utilize também os controles desse aviso para gerenciar os fornecedores e finalidades de publicidade.</p>
 <h2>Cookies</h2>
 <p>Utilizamos cookies essenciais e, com seu consentimento quando aplicável, cookies de análise e publicidade. Detalhes em <a href="/politica-de-cookies">Política de Cookies</a>.</p>
 <h2>Base legal e finalidades (LGPD)</h2>
@@ -89,14 +90,14 @@ export const institutionalPages: Record<string, { title: string; description: st
   <li><strong>Publicidade</strong> — Google AdSense e parceiros, quando ativos, para exibir e medir anúncios.</li>
 </ul>
 <h2>Consentimento</h2>
-<p>Ao clicar em &quot;Aceitar cookies&quot; no aviso do site, você concorda com cookies não essenciais conforme esta política. Se clicar em &quot;Recusar&quot;, mantemos apenas cookies essenciais (ex.: preferência de consentimento) e não carregamos medição/publicidade dependente de consentimento. Você também pode apagar cookies nas configurações do navegador a qualquer momento.</p>
+<p>Ao clicar em &quot;Aceitar cookies&quot; no aviso do site, você concorda com cookies não essenciais conforme esta política. Se clicar em &quot;Recusar&quot;, mantemos apenas cookies essenciais (ex.: preferência de consentimento) e não carregamos medição/publicidade dependente de consentimento. Para rever a escolha local, use o botão “Alterar minhas preferências de cookies” nesta página. A recusa após uma aceitação impede novos carregamentos locais de ferramentas de análise e publicidade dependentes dessa escolha. Ela não apaga automaticamente dados que terceiros já trataram; também é possível excluir cookies pelas configurações do navegador.</p>
 <h2>Como gerenciar cookies</h2>
 <ul>
   <li>Chrome, Firefox, Safari e Edge: menu de privacidade / cookies do navegador.</li>
   <li>Desativar anúncios personalizados do Google: <a href="https://adssettings.google.com" rel="noopener noreferrer" target="_blank">adssettings.google.com</a>.</li>
 </ul>
 <h2>Cookies de terceiros</h2>
-<p>Google (Analytics, AdSense) pode definir cookies próprios. Consulte as políticas do Google para mais informações.</p>
+<p>Quando seus serviços estão habilitados e autorizados, Google (Analytics e AdSense) e outros fornecedores podem gravar e ler cookies e usar pixels de medição (web beacons), endereços IP ou outros identificadores para análise, publicidade e segurança. Saiba <a href="https://policies.google.com/technologies/partner-sites?hl=pt-BR">como o Google usa informações de sites e apps parceiros</a>. Quando houver aviso de consentimento do Google, utilize também os controles desse aviso para gerir suas preferências de publicidade.</p>
 <p>Questões: <a href="/contato">contato</a> · <a href="/politica-de-privacidade">privacidade</a>.</p>`,
   },
   'termos-de-uso': {

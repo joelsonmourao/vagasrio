@@ -11,7 +11,7 @@ const email = settings[SETTING_KEYS.contactEmail] || cfg.contactEmail;
 const sent = Astro.url.searchParams.get('sent') === '1';
 const error = Astro.url.searchParams.get('error') || '';
 ---
-<BaseLayout title={`${page.title} - ${siteConfig.name}`} description={page.description} canonical={baseUrl('/contato', settings)}>
+<BaseLayout suppressAds title={`${page.title} - ${siteConfig.name}`} description={page.description} canonical={baseUrl('/contato', settings)}>
   <h1>{page.title}</h1>
   <div class="prose" set:html={page.html.replace(/contato@vagasrj\.rio\.br/g, email)} />
 

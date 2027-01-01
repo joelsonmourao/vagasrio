@@ -344,3 +344,60 @@ assert.match(companyPageSource, /if \(jobsData\.total === 0 \|\| page > jobsData
 assert.match(portalSourceCompany, /if \(filters\.companyId !== undefined\) \{\s+where\.companyId = filters\.companyId/);
 assert.match(missingPageSource, /Astro\.response\.status = 404/);
 assert.match(missingPageSource, /robots="noindex,follow"/);
+
+// Transparência sobre dados dos fornecedores e escolha local revisável.
+const privacySource = readFileSync(new URL('../src/lib/institutional.ts', import.meta.url), 'utf8');
+assert.match(privacySource, /gravar e ler cookies/);
+assert.match(privacySource, /web beacons/);
+assert.match(privacySource, /endereços IP e outros identificadores/);
+assert.match(privacySource, /policies\.google\.com\/technologies\/partner-sites/);
+const preferencesSource = readFileSync(new URL('../src/pages/politica-de-cookies.astro', import.meta.url), 'utf8');
+assert.match(preferencesSource, /data-cookie-preferences/);
+assert.match(publicAppSource, /querySelectorAll\("\[data-cookie-preferences\]"\)/);
+assert.match(publicAppSource, /var wasAccepted = readConsent\(\) === "1";\s+storeConsent\("0"\);\s+if \(wasAccepted\) window\.location\.reload\(\);/);
+assert.doesNotMatch(publicAppSource, /localStorage\.getItem\(consentKey\)/);
+for (const route of ['contato', 'politica-de-privacidade', 'politica-de-cookies', 'termos-de-uso']) {
+  assert.match(readFileSync(new URL(`../src/pages/${route}.astro`, import.meta.url), 'utf8'), /<BaseLayout suppressAds\b/);
+}
+
+// Exercita o comportamento no navegador com DOM e cookie simulados, sem rede.
+import { runInNewContext } from 'node:vm';
+function simulateConsent(initialCookie: string, legacyStorage: string | null = null) {
+  const listeners = new Map<string, () => void>();
+  const visible = new Set<string>();
+  let cookie = initialCookie;
+  let reloads = 0;
+  let focused = false;
+  let oldStorage = legacyStorage;
+  const banner = { classList: { add: (name: string) => visible.add(name), remove: (name: string) => visible.delete(name) } };
+  const btn = (name: string) => ({ addEventListener: (_: string, fn: () => void) => listeners.set(name, fn), focus: () => { focused = true; } });
+  const controls: Record<string, unknown> = { 'cookie-banner': banner, 'cookie-accept': btn('accept'), 'cookie-refuse': btn('refuse') };
+  const document = {
+    get cookie() { return cookie; }, set cookie(v: string) { cookie = v.split(';')[0]; },
+    getElementById: (id: string) => controls[id] ?? null,
+    querySelectorAll: (s: string) => s === '[data-cookie-preferences]' ? [btn('preferences')] : [],
+    querySelector: () => null, addEventListener: () => {},
+    body: { classList: { remove: () => {} }, style: { removeProperty: () => {} } },
+  };
+  const window = { location: { protocol: 'https:', reload: () => { reloads++; } }, matchMedia: () => ({ matches: false, addEventListener: () => {} }), addEventListener: () => {} };
+  runInNewContext(publicAppSource, { document, window, localStorage: { getItem: () => oldStorage, removeItem: () => { oldStorage = null; } } });
+  return { isVisible: () => visible.has('show'), getCookie: () => cookie, reloads: () => reloads, focused: () => focused, click: (name: string) => listeners.get(name)?.() };
+}
+const staleConsent = simulateConsent('', '1');
+assert.ok(staleConsent.isVisible(), 'cookie expirado requer nova escolha, não confiança em localStorage antigo');
+staleConsent.click('refuse');
+assert.equal(staleConsent.getCookie(), 'portal_vagas_cookie_ok=0');
+assert.equal(staleConsent.reloads(), 0);
+assert.equal(staleConsent.isVisible(), false);
+const priorConsent = simulateConsent('portal_vagas_cookie_ok=1');
+assert.equal(priorConsent.isVisible(), false);
+priorConsent.click('preferences');
+assert.equal(priorConsent.isVisible(), true);
+assert.equal(priorConsent.focused(), true);
+priorConsent.click('refuse');
+assert.equal(priorConsent.getCookie(), 'portal_vagas_cookie_ok=0');
+assert.equal(priorConsent.reloads(), 1, 'revogação deve descarregar scripts ativos por uma nova navegação');
+const freshConsent = simulateConsent('');
+freshConsent.click('accept');
+assert.equal(freshConsent.getCookie(), 'portal_vagas_cookie_ok=1');
+assert.equal(freshConsent.reloads(), 1);
