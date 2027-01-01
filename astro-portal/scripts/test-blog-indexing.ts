@@ -58,7 +58,7 @@ for (const file of [
 }
 console.log('blog-editorial-cover: ok');
 
-import { reviewedGuides } from '../src/lib/reviewed-guides-rj';
+import { reviewedGuides, relatedGuides, guideTopics, featuredGuides, formatGuideDate } from '../src/lib/reviewed-guides-rj';
 assert.equal(new Set(reviewedGuides.map(g => g.slug)).size, reviewedGuides.length);
 assert.ok(reviewedGuides.every(g => g.sections.length >= 4 && g.sources.length > 0 && g.sources.every(([,url]) => url.startsWith('https://'))));
 const paragraphs = reviewedGuides.flatMap(g => g.sections.flatMap(s => s.paragraphs ?? []));
@@ -77,3 +77,19 @@ assert.match(archivedRoute, /suppressAds=\{inReview\}/);
 const sitemap = readFileSync(new URL('../src/lib/sitemap-data.ts', import.meta.url), 'utf8');
 assert.match(sitemap, /reviewedGuides\.map\(\(guide\) => toEntry\(\x60\/guias\//);
 console.log('reviewed-guides: ok');
+
+const existingTopics = new Set(guideTopics.map(t => t.id));
+assert.ok(reviewedGuides.every(g => existingTopics.has(g.topic)));
+assert.ok(guideTopics.every(topic => reviewedGuides.some(g => g.topic === topic.id)));
+assert.ok(reviewedGuides.every(g => /^\d{4}-\d{2}-\d{2}$/.test(g.publishedOn)));
+assert.ok(featuredGuides.length > 0 && featuredGuides.every(g => reviewedGuides.includes(g)));
+assert.equal(formatGuideDate('2027-01-01'), '01/01/2027');
+assert.ok(reviewedGuides.every(g => relatedGuides(g).every(a => a.slug !== g.slug)));
+const navigation = readFileSync(new URL('../src/components/Header.astro', import.meta.url), 'utf8');
+assert.match(navigation, /hasPublicCatalog \? catalog :/);
+const layout = readFileSync(new URL('../src/layouts/BaseLayout.astro', import.meta.url), 'utf8');
+assert.match(layout, /hasPublicCatalog[\s\S]+publicJobPrismaFilter/);
+assert.match(layout, /!robots.startsWith\("noindex"\)/);
+const emptyJobs = readFileSync(new URL('../src/pages/vagas/index.astro', import.meta.url), 'utf8');
+assert.match(emptyJobs, /jobsData.total === 0 && <ReviewedGuides compact/);
+console.log('editorial-navigation: ok');
