@@ -114,7 +114,7 @@ export const reviewedGuides: ReviewedGuide[] = [
         "title": "O nome do município não resolve o deslocamento",
         "paragraphs": [
           "Uma oferta que diz apenas Rio de Janeiro pode corresponder a áreas muito diferentes da capital. O mesmo vale para vagas em Nova Iguaçu ou Niterói. Primeiro peça o bairro e a unidade de trabalho. Depois analise a entrada e a saída no horário efetivo da escala, incluindo o tempo até o ponto ou estação.",
-          "Faça duas pesquisas: uma de ida no horário de entrada, outra de retorno no horário de saída. No mapa de linhas da SuperVia, identifique se a estação ou o ramal atende seu percurso, mas confirme os horários e avisos da operação antes da viagem. Nem todo trajeto depende de trem, e o caminho de volta pode ser diferente do de ida."
+          "Faça duas pesquisas: uma de ida no horário de entrada, outra de retorno no horário de saída. Se o trecho incluir metrô, use o mapa e planejador de percurso do MetrôRio para identificar estações, conexões e tempo estimado entre os pontos escolhidos. Essa estimativa começa no embarque e não inclui a caminhada, espera ou outros meios de transporte. Para trem, ônibus ou barcas, confira os horários e avisos do operador correspondente; o caminho de volta pode ser diferente do de ida."
         ]
       },
       {
@@ -144,8 +144,8 @@ export const reviewedGuides: ReviewedGuide[] = [
     ],
     "sources": [
       [
-        "SuperVia — mapa de linhas oficial",
-        "https://www.supervia.com.br/sua-viagem-e-servicos/mapa-de-linhas/"
+        "MetrôRio — mapa interativo e planejador de percurso",
+        "https://www.metrorio.com.br/VadeMetro/MapaInterativo"
       ]
     ]
   },
@@ -180,7 +180,7 @@ export const reviewedGuides: ReviewedGuide[] = [
       {
         "title": "Se você já enviou dinheiro ou informações",
         "paragraphs": [
-          "Guarde capturas da conversa, número do contato, URL, data, eventual comprovante e demais evidências. Não divulgue documentos ou dados pessoais em grupos para pedir ajuda. Procure seu banco pelos canais oficiais se houve pagamento e siga a orientação da instituição. Para registrar a ocorrência, consulte os serviços da Polícia Civil do Rio de Janeiro e a Delegacia Online indicada no portal oficial.",
+          "Guarde capturas da conversa, número do contato, URL, data, eventual comprovante e demais evidências. Não divulgue documentos ou dados pessoais em grupos para pedir ajuda. Procure seu banco pelos canais oficiais se houve pagamento e siga a orientação da instituição. Para registrar a ocorrência, consulte a página do gov.br que descreve o serviço estadual de registro online de crimes no Rio de Janeiro. Use os canais oficiais indicados ali; se o serviço online estiver indisponível ou não atender ao seu caso, procure uma delegacia.",
           "Se compartilhou credenciais, procure o serviço correspondente pelos canais legítimos, proteja o acesso e mantenha as informações sobre o incidente. Não aceite ajuda de outro perfil desconhecido que prometa recuperar o valor mediante novo pagamento."
         ]
       }
@@ -191,8 +191,8 @@ export const reviewedGuides: ReviewedGuide[] = [
         "https://www.gov.br/agu/pt-br/comunicacao/noticias/agu-derruba-site-fraudulento-que-prometia-emprego-nos-correios"
       ],
       [
-        "Polícia Civil do Estado do Rio de Janeiro",
-        "https://www.policiacivil.rj.gov.br/"
+        "Gov.br — serviço estadual de registro de crime no RJ",
+        "https://www.gov.br/pt-br/servicos-estaduais/servico_estadual?id=17319"
       ],
       [
         "SINE — busca de emprego gratuita",
