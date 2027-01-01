@@ -1,4 +1,5 @@
 ---
+import ReviewedGuides from '../../components/ReviewedGuides.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BlogCard from '../../components/BlogCard.astro';
 import Pagination from '../../components/Pagination.astro';
@@ -76,6 +77,8 @@ const jsonLd = mergeJsonLd(
       </p>
     </section>
 
+    {page === 1 && <ReviewedGuides />}
+
     {data.total > 0 && (
       <ListingMeta page={data.page} totalPages={data.totalPages} total={data.total} noun="artigos" countMode="published" />
     )}
@@ -88,7 +91,7 @@ const jsonLd = mergeJsonLd(
       <section class="home-section editorial-roadmap" aria-labelledby="plano-candidatura">
         <p class="editorial-roadmap-kicker">GUIA RÁPIDO · RIO DE JANEIRO</p>
         <h2 id="plano-candidatura">Um plano prático para sua próxima candidatura no RJ</h2>
-        <p>As dicas do blog estão em revisão editorial. Enquanto isso, use este roteiro para encontrar anúncios reais, escolher os que cabem na sua rotina e registrar o que já enviou.</p>
+        <p>Além dos guias acima, use este roteiro para encontrar anúncios reais, escolher os que cabem na sua rotina e registrar o que já enviou.</p>
         <ol class="editorial-roadmap-steps">
           <li><strong>Comece por um canal oficial.</strong> Consulte o <a href="https://www.gov.br/pt-br/servicos/buscar-emprego-no-sistema-nacional-de-emprego-sine">serviço de busca do SINE</a>. O Ministério do Trabalho indica o Portal Emprega Brasil, o aplicativo Carteira de Trabalho Digital e os postos da rede como alternativas de atendimento.</li>
           <li><strong>Confira o turno e o endereço antes de enviar.</strong> Município não é endereço: uma vaga que diz “Rio de Janeiro” pode ficar longe da sua estação ou exigir uma combinação diferente de ônibus, trem, metrô ou barca. Faça uma simulação de ida no horário de entrada e outra de volta no horário de saída. Inclua caminhada, transferência e margem para atraso no cálculo.</li>
