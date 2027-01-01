@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { reviewedGuideDate, reviewedGuides } from '../../lib/reviewed-guides-rj';
+import { baseUrl, siteConfig } from '../../lib/config';
+import { getSiteSettingsSafe } from '../../lib/site-settings';
+import { buildBreadcrumbSchema, mergeJsonLd } from '../../lib/seo';
+
+const guide = reviewedGuides.find((item) => item.slug === Astro.params.slug);
+if (!guide) return new Response('Guia não encontrado.', {status: 404, headers: {'Content-Type':'text/plain; charset=utf-8'}});
+const settings = await getSiteSettingsSafe();
+const canonical = baseUrl(`/guias/${guide.slug}`, settings);
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: guide.title,
+  description: guide.description,
+  datePublished: reviewedGuideDate,
+  dateModified: reviewedGuideDate,
+  mainEntityOfPage: canonical,
+  author: {'@type':'Organization', name: `Redação ${siteConfig.name}`},
+  publisher: {'@type':'Organization', name: siteConfig.name, url: baseUrl('/', settings)},
+  inLanguage: 'pt-BR',
+};
+const jsonLd = mergeJsonLd(articleSchema, buildBreadcrumbSchema([
+  {name:'Início', path:'/'},
+  {name:'Dicas de emprego', path:'/blog'},
+  {name:guide.title, path:`/guias/${guide.slug}`},
+], settings));
+const related = reviewedGuides.filter((item) => item.slug !== guide.slug).slice(0,3);
+---
+<BaseLayout title={guide.title} description={guide.description} canonical={canonical} jsonLd={jsonLd} ogType="article" publishedTime={reviewedGuideDate} modifiedTime={reviewedGuideDate}>
+  <nav class="breadcrumb" aria-label="Navegação"><a href="/">Início</a><span>/</span><a href="/blog">Dicas de emprego</a><span>/</span><span>{guide.title}</span></nav>
+  <div class="article-page">
+    <div class="article-page-grid">
+      <article class="article-content">
+        <header class="panel article-header">
+          <p class="article-meta-kicker">Guia de carreira · Rio de Janeiro</p>
+          <h1>{guide.title}</h1>
+          <p class="article-byline">Redação {siteConfig.name} · <time datetime={reviewedGuideDate}>31/12/2026</time></p>
+          <p class="article-deck">{guide.description}</p>
+        </header>
+        <div class="panel prose article-body">
+          {guide.sections.map((section) => (
+            <section>
+              <h2>{section.title}</h2>
+              {section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
+              {section.items && <ul>{section.items.map((item) => <li>{item}</li>)}</ul>}
+            </section>
+          ))}
+          <section>
+            <h2>Fontes oficiais e próximos passos</h2>
+            <ul>{guide.sources.map(([label, url]) => <li><a href={url}>{label}</a></li>)}</ul>
+            <p>Consulte o canal oficial para informações atualizadas. <a href="/politica-editorial">Saiba como tratamos as informações</a> ou <a href="/contato">envie uma correção</a>.</p>
+          </section>
+        </div>
+      </article>
+      <aside class="article-sidebar">
+        <h2>Continue a leitura</h2>
+        <ul class="article-related-list">{related.map((item) => <li><a href={`/guias/${item.slug}`}>{item.title}</a></li>)}</ul>
+        <p><a href="/blog#guias-revisados">Ver todos os guias</a></p>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,27 @@
+---
+import { reviewedGuides } from '../lib/reviewed-guides-rj';
+const { compact = false } = Astro.props;
+const guides = compact ? reviewedGuides.slice(0, 3) : reviewedGuides;
+---
+<section class="home-section reviewed-guides" aria-labelledby="guias-revisados">
+  <div class="section-head section-head-market">
+    <h2 id="guias-revisados">Guias de emprego no RJ</h2>
+    {compact && <a class="section-link" href="/blog#guias-revisados">Todos os guias</a>}
+  </div>
+  <p>Orientações práticas com fontes oficiais e exemplos ilustrativos, independentes de anúncios de vagas.</p>
+  <div class="reviewed-guides-grid">
+    {guides.map((guide) => (
+      <article class="panel guide-card">
+        <h3><a href={`/guias/${guide.slug}`}>{guide.title}</a></h3>
+        <p>{guide.description}</p>
+      </article>
+    ))}
+  </div>
+</section>
+<style>
+.reviewed-guides-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem; margin-top:1rem; }
+.guide-card { padding:1.15rem; }
+.guide-card h3 { margin:0 0 .5rem; font-size:1.12rem; }
+.guide-card p { margin:0; line-height:1.6; }
+.guide-card a { color:var(--blue); text-decoration:underline; }
+</style>
