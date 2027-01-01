@@ -11,6 +11,7 @@ const groups = compact
     {compact && <a class="section-link" href="/blog#guias-revisados">Todos os guias</a>}
   </div>
   <p>Orientações práticas com fontes oficiais e exemplos ilustrativos, independentes de anúncios de vagas.</p>
+  <p><a href="/guias/comparar-trajeto-escala-trabalho-rio#comparador">Compare o tempo e o custo de deslocamento entre duas propostas de emprego</a> com nosso simulador gratuito.</p>
   {!compact && <nav class="guide-topics" aria-label="Temas dos guias">
     {guideTopics.map(topic => <a href={`#tema-${topic.id}`}>{topic.label}</a>)}
   </nav>}

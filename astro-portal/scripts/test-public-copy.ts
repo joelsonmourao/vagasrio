@@ -333,3 +333,14 @@ assert.doesNotMatch(publicCityCatalogSource, /Sem vagas no momento/);
 assert.match(sitemapSource, /publicCatalogPaths[\s\S]+openJobs > 0/);
 assert.match(sitemapSource, /cityCount > 0/);
 assert.match(sitemapSource, /companyCount > 0/);
+
+// Arquivos históricos de empresa sem vaga não são páginas de destino válidas.
+const companyPageSource = readFileSync(new URL('../src/pages/empresas/[slug].astro', import.meta.url), 'utf8');
+const portalSourceCompany = readFileSync(new URL('../src/lib/portal.ts', import.meta.url), 'utf8');
+const missingPageSource = readFileSync(new URL('../src/pages/404.astro', import.meta.url), 'utf8');
+assert.match(companyPageSource, /if \(!company\) return Astro\.rewrite\('\/404'\)/);
+assert.match(companyPageSource, /jobList\(\{ companyId: company\.id, page \}\)/);
+assert.match(companyPageSource, /if \(jobsData\.total === 0 \|\| page > jobsData\.totalPages\) return Astro\.rewrite\('\/404'\)/);
+assert.match(portalSourceCompany, /if \(filters\.companyId !== undefined\) \{\s+where\.companyId = filters\.companyId/);
+assert.match(missingPageSource, /Astro\.response\.status = 404/);
+assert.match(missingPageSource, /robots="noindex,follow"/);

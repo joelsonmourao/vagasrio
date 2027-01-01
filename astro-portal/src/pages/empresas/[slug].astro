@@ -2,7 +2,6 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import JobCard from '../../components/JobCard.astro';
 import Pagination from '../../components/Pagination.astro';
-import EmptyState from '../../components/EmptyState.astro';
 import { companyBySlug, jobList } from '../../lib/portal';
 import { baseUrl } from '../../lib/config';
 import { paginatedPath, parsePageParam } from '../../lib/pagination-pages';
@@ -11,11 +10,13 @@ import { buildCompanyPageTitle, buildOrganizationSchema, buildBreadcrumbSchema, 
 
 const { slug } = Astro.params;
 const company = slug ? await companyBySlug(slug) : null;
-if (!company) return Astro.redirect('/404');
+if (!company) return Astro.rewrite('/404');
 
 const settings = await getSiteSettingsSafe();
 const page = parsePageParam(Astro.url.searchParams.get('page'));
-const jobsData = await jobList({ company: company.slug, page });
+// A company landing page needs public jobs belonging to this exact company.
+const jobsData = await jobList({ companyId: company.id, page });
+if (jobsData.total === 0 || page > jobsData.totalPages) return Astro.rewrite('/404');
 const hasUnsupportedQuery = [...Astro.url.searchParams.keys()].some((key) => key !== 'page');
 const pageIsValid = jobsData.totalPages > 0 && page <= jobsData.totalPages;
 const canonicalPath =
@@ -24,9 +25,7 @@ const canonicalPath =
     : `/empresas/${company.slug}`;
 const titleBase = buildCompanyPageTitle(company.name, settings);
 const title = page > 1 && pageIsValid ? `${titleBase} — Página ${page}` : titleBase;
-const descriptionBase = jobsData.total > 0
-  ? `Confira vagas de emprego na ${company.name} no Rio de Janeiro (RJ). Oportunidades atualizadas no ${settings[SETTING_KEYS.siteName] || 'Vagas RJ RIO'}.`
-  : `${company.name} não possui vagas públicas ativas no momento. Consulte outras oportunidades no Rio de Janeiro (RJ).`;
+const descriptionBase = `Confira vagas de emprego na ${company.name} no Rio de Janeiro (RJ). Oportunidades atualizadas no ${settings[SETTING_KEYS.siteName] || 'Vagas RJ RIO'}.`;
 const description =
   page > 1 && pageIsValid
     ? `${descriptionBase} Página ${page} de oportunidades.`
@@ -71,13 +70,9 @@ const jsonLd =
       <span>{company.name}</span>
     </nav>
 
-    {jobsData.jobs.length > 0 ? (
-      <div class="job-grid job-grid-listing">
-        {jobsData.jobs.map((job) => <JobCard job={job} />)}
-      </div>
-    ) : (
-      <EmptyState title="Sem vagas abertas" message="Esta empresa não possui vagas ativas no momento." clearHref="/vagas" />
-    )}
+    <div class="job-grid job-grid-listing">
+      {jobsData.jobs.map((job) => <JobCard job={job} />)}
+    </div>
 
     <Pagination
       page={jobsData.page}

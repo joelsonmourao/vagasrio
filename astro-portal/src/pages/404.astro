@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../lib/config';
+Astro.response.status = 404;
 ---
 <BaseLayout
   title={`Página não encontrada - ${siteConfig.name}`}
