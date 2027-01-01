@@ -1,4 +1,5 @@
 ---
+import ReviewedGuides from '../../components/ReviewedGuides.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import JobCard from '../../components/JobCard.astro';
 import JobFilters from '../../components/JobFilters.astro';
@@ -102,7 +103,7 @@ const jsonLd = !hasFilters && !hasUnsupportedQuery && page === 1
 >
   <div class="page-stack page-stack-market">
     <section class="market-top">
-      <h1 class="market-title">Vagas de emprego em Rio de Janeiro</h1>
+      <h1 class="market-title">Vagas de emprego no Rio de Janeiro</h1>
       <p class="market-lead">
         {jobsData.total > 0
           ? `${jobsData.total} vagas de emprego para Rio de Janeiro. Filtre por cargo, cidade e empresa — empregos RJ e vagas rio atualizadas.`
@@ -110,7 +111,7 @@ const jsonLd = !hasFilters && !hasUnsupportedQuery && page === 1
         {jobsData.total === 0 && <a href="https://www.gov.br/pt-br/servicos/buscar-emprego-no-sistema-nacional-de-emprego-sine">canais oficiais do SINE</a>}
         {jobsData.total === 0 && '.'}
       </p>
-      <JobFilters {...filterQuery} />
+      {(jobsData.total > 0 || hasFilters) && <JobFilters {...filterQuery} />}
     </section>
 
     {jobsData.total > 0 && (
@@ -133,6 +134,7 @@ const jsonLd = !hasFilters && !hasUnsupportedQuery && page === 1
 
     <Pagination page={jobsData.page} totalPages={jobsData.totalPages} basePath="/vagas" query={queryForPager} />
 
+    {jobsData.total === 0 && <ReviewedGuides compact />}
     {!hasFilters && !hasUnsupportedQuery && page === 1 && <JobsFaq items={faqItems} />}
   </div>
 </BaseLayout>
