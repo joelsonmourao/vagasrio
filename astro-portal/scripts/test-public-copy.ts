@@ -344,3 +344,18 @@ assert.match(companyPageSource, /if \(jobsData\.total === 0 \|\| page > jobsData
 assert.match(portalSourceCompany, /if \(filters\.companyId !== undefined\) \{\s+where\.companyId = filters\.companyId/);
 assert.match(missingPageSource, /Astro\.response\.status = 404/);
 assert.match(missingPageSource, /robots="noindex,follow"/);
+
+// Transparência sobre dados dos fornecedores e escolha local revisável.
+const privacySource = readFileSync(new URL('../src/lib/institutional.ts', import.meta.url), 'utf8');
+assert.match(privacySource, /gravar e ler cookies/);
+assert.match(privacySource, /web beacons/);
+assert.match(privacySource, /endereços IP e outros identificadores/);
+assert.match(privacySource, /policies\.google\.com\/technologies\/partner-sites/);
+const preferencesSource = readFileSync(new URL('../src/pages/politica-de-cookies.astro', import.meta.url), 'utf8');
+assert.match(preferencesSource, /data-cookie-preferences/);
+assert.match(publicAppSource, /querySelectorAll\("\[data-cookie-preferences\]"\)/);
+assert.match(publicAppSource, /var wasAccepted = readConsent\(\) === "1";\s+storeConsent\("0"\);\s+if \(wasAccepted\) window\.location\.reload\(\);/);
+assert.doesNotMatch(publicAppSource, /localStorage\.getItem\(consentKey\)/);
+for (const route of ['contato', 'politica-de-privacidade', 'politica-de-cookies', 'termos-de-uso']) {
+  assert.match(readFileSync(new URL(`../src/pages/${route}.astro`, import.meta.url), 'utf8'), /<BaseLayout suppressAds\b/);
+}

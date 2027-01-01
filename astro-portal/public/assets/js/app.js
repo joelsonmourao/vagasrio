@@ -3,15 +3,18 @@
   var banner = document.getElementById("cookie-banner");
   var accept = document.getElementById("cookie-accept");
   var refuse = document.getElementById("cookie-refuse");
+  var preferences = document.querySelectorAll("[data-cookie-preferences]");
 
   function readConsent() {
     var cookieMatch = document.cookie.match(new RegExp("(?:^|; )" + consentKey + "=([01])"));
-    return cookieMatch ? cookieMatch[1] : localStorage.getItem(consentKey);
+    // A mesma fonte usada no servidor: uma preferência antiga no localStorage
+    // não deve impedir a exibição do aviso quando o cookie expirou.
+    return cookieMatch ? cookieMatch[1] : null;
   }
 
   function storeConsent(value) {
-    localStorage.setItem(consentKey, value);
-    document.cookie = consentKey + "=" + value + "; Max-Age=31536000; Path=/; SameSite=Lax";
+    try { localStorage.removeItem(consentKey); } catch (e) {}
+    document.cookie = consentKey + "=" + value + "; Max-Age=31536000; Path=/; SameSite=Lax" + (window.location.protocol === "https:" ? "; Secure" : "");
     if (banner) banner.classList.remove("show");
   }
 
@@ -29,9 +32,19 @@
 
   if (refuse) {
     refuse.addEventListener("click", function () {
+      var wasAccepted = readConsent() === "1";
       storeConsent("0");
+      if (wasAccepted) window.location.reload();
     });
   }
+
+  preferences.forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (!banner) return;
+      banner.classList.add("show");
+      if (refuse) refuse.focus();
+    });
+  });
 
   var navButton = document.querySelector("[data-nav-toggle]");
   var header = document.querySelector(".site-header");
