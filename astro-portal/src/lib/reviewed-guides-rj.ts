@@ -517,8 +517,8 @@ export const reviewedGuides: ReviewedGuide[] = [
     ],
     "sources": [
       [
-        "Lei Brasileira de Inclusão — Senado Federal",
-        "https://legis.senado.gov.br/norma/584958/publicacao/15637494"
+        "Lei Brasileira de Inclusão — Presidência da República",
+        "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm"
       ],
       [
         "Prefeitura do Rio — consulta e encaminhamento para vagas",
