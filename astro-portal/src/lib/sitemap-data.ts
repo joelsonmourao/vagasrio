@@ -1,3 +1,4 @@
+import { reviewedGuideDate, reviewedGuides } from './reviewed-guides-rj';
 import { prisma } from './db';
 import { siteConfig } from './config';
 import { publicJobPrismaFilter } from './public-content';
@@ -89,6 +90,7 @@ export async function fetchSitemapPages(): Promise<SitemapUrlEntry[]> {
   const staticPages = SITEMAP_PAGE_PATHS
     .filter((path) => !CATALOG_PAGE_PATHS.has(path))
     .map((path) => toEntry(path, timestamps));
+  staticPages.push(...reviewedGuides.map((guide) => toEntry(`/guias/${guide.slug}`, { updatedAt: new Date(`${reviewedGuideDate}T12:00:00Z`) })));
   const where = { state: siteConfig.mainUf, ...publicJobPrismaFilter() };
 
   try {
