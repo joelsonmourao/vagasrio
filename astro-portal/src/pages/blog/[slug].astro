@@ -29,6 +29,8 @@ if (!article) return Astro.redirect('/404');
 const settings = await getSiteSettingsSafe();
 const indexingOn = isIndexingEnabled(settings);
 const inReview = requiresEditorialReview(article.slug);
+// Conteúdo retirado da leitura pública; manter URL de orientação e histórico no banco.
+if (inReview) Astro.response.status = 410;
 const title = inReview ? 'Guia em revisão editorial | ' + siteConfig.name : buildBlogPageTitle(article, settings);
 const description = inReview ? 'Este guia antigo está temporariamente indisponível. Consulte os guias editoriais revisados do portal.' : buildBlogPageDescription(article);
 const canonical = blogCanonical(article, settings);
