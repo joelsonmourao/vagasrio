@@ -57,3 +57,21 @@ for (const file of [
   assert.match(src, /blogEditorialCover\(article\)/);
 }
 console.log('blog-editorial-cover: ok');
+
+import { reviewedGuides } from '../src/lib/reviewed-guides-rj';
+assert.equal(new Set(reviewedGuides.map(g => g.slug)).size, reviewedGuides.length);
+assert.ok(reviewedGuides.every(g => g.sections.length >= 4 && g.sources.length > 0 && g.sources.every(([,url]) => url.startsWith('https://'))));
+const paragraphs = reviewedGuides.flatMap(g => g.sections.flatMap(s => s.paragraphs ?? []));
+assert.equal(new Set(paragraphs).size, paragraphs.length, 'Guias não repetem parágrafos');
+for (const route of ['../src/pages/index.astro', '../src/pages/blog/index.astro']) {
+  assert.match(readFileSync(new URL(route, import.meta.url), 'utf8'), /<ReviewedGuides/);
+}
+const guideRoute = readFileSync(new URL('../src/pages/guias/[slug].astro', import.meta.url), 'utf8');
+assert.match(guideRoute, /guide\.sources\.map/);
+assert.match(guideRoute, /status: 404/);
+const archivedRoute = readFileSync(new URL('../src/pages/blog/[slug].astro', import.meta.url), 'utf8');
+assert.match(archivedRoute, /inReview \? \([\s\S]+Guia temporariamente indisponível[\s\S]+\) : <div class="article-page">[\s\S]+set:html=\{article.content\}/);
+assert.match(archivedRoute, /inReview \? undefined : buildArticleSchema/);
+const sitemap = readFileSync(new URL('../src/lib/sitemap-data.ts', import.meta.url), 'utf8');
+assert.match(sitemap, /reviewedGuides\.map\(\(guide\) => toEntry\(\x60\/guias\//);
+console.log('reviewed-guides: ok');
