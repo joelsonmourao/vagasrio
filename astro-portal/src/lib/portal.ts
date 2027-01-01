@@ -148,6 +148,7 @@ export type JobFilters = {
   q?: string;
   city?: string;
   company?: string;
+  companyId?: number;
   category?: string;
   state?: string;
   activeOnly?: boolean;
@@ -191,7 +192,9 @@ export async function jobList(filters: JobFilters = {}) {
     }
   }
 
-  if (filters.company) {
+  if (filters.companyId !== undefined) {
+    where.companyId = filters.companyId;
+  } else if (filters.company) {
     const companies = await prisma.company.findMany();
     const matches = companies.filter(
       (c) =>
