@@ -1,7 +1,9 @@
 ---
-import { reviewedGuides } from '../lib/reviewed-guides-rj';
+import { featuredGuides, guideTopics, reviewedGuides } from '../lib/reviewed-guides-rj';
 const { compact = false } = Astro.props;
-const guides = compact ? reviewedGuides.slice(0, 3) : reviewedGuides;
+const groups = compact
+  ? [{ id:'selecionados', label:'', guides: featuredGuides }]
+  : guideTopics.map(topic => ({...topic, guides: reviewedGuides.filter(guide => guide.topic === topic.id)}));
 ---
 <section class="home-section reviewed-guides" aria-labelledby="guias-revisados">
   <div class="section-head section-head-market">
@@ -9,19 +11,30 @@ const guides = compact ? reviewedGuides.slice(0, 3) : reviewedGuides;
     {compact && <a class="section-link" href="/blog#guias-revisados">Todos os guias</a>}
   </div>
   <p>Orientações práticas com fontes oficiais e exemplos ilustrativos, independentes de anúncios de vagas.</p>
-  <div class="reviewed-guides-grid">
-    {guides.map((guide) => (
-      <article class="panel guide-card">
-        <h3><a href={`/guias/${guide.slug}`}>{guide.title}</a></h3>
-        <p>{guide.description}</p>
-      </article>
-    ))}
-  </div>
+  {!compact && <nav class="guide-topics" aria-label="Temas dos guias">
+    {guideTopics.map(topic => <a href={`#tema-${topic.id}`}>{topic.label}</a>)}
+  </nav>}
+  {groups.map(group => (
+    <div id={compact ? undefined : `tema-${group.id}`} class="guide-group">
+      {group.label && <h3>{group.label}</h3>}
+      <div class="reviewed-guides-grid">
+        {group.guides.map(guide => (
+          <article class="panel guide-card">
+            {compact ? <h3><a href={`/guias/${guide.slug}`}>{guide.title}</a></h3> : <h4><a href={`/guias/${guide.slug}`}>{guide.title}</a></h4>}
+            <p>{guide.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  ))}
 </section>
 <style>
+.guide-topics { display:flex;flex-wrap:wrap;gap:.6rem 1rem; padding-block:.75rem; }
+.guide-topics a {color:var(--blue);text-decoration:underline;}
+.guide-group { margin-top:1.2rem;scroll-margin-top:5rem; }
 .reviewed-guides-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem; margin-top:1rem; }
 .guide-card { padding:1.15rem; }
-.guide-card h3 { margin:0 0 .5rem; font-size:1.12rem; }
+.guide-card h3, .guide-card h4 { margin:0 0 .5rem; font-size:1.12rem; }
 .guide-card p { margin:0; line-height:1.6; }
 .guide-card a { color:var(--blue); text-decoration:underline; }
 </style>
