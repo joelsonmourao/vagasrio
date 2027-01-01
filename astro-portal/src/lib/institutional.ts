@@ -3,15 +3,15 @@ export const institutionalPages: Record<string, { title: string; description: st
   sobre: {
     title: 'Sobre o Vagas RJ RIO',
     description:
-      'Conheça o Vagas RJ RIO: portal regional de divulgação de vagas de emprego no Rio de Janeiro (RJ), com busca por cidade, empresa e categoria.',
+      'Conheça o Vagas RJ RIO: portal regional independente sobre emprego, formação profissional e candidatura segura no Rio de Janeiro (RJ).',
     html: `
-<p>O <strong>Vagas RJ RIO</strong> é um portal regional independente de <strong>divulgação de oportunidades de emprego</strong>, com foco exclusivo no estado do Rio de Janeiro (RJ). Não somos empresa contratante: reunimos anúncios publicados por terceiros para facilitar a busca de quem procura trabalho na região.</p>
+<p>O <strong>Vagas RJ RIO</strong> é um portal regional independente de <strong>orientação para quem procura emprego e divulgação de oportunidades verificadas</strong>, com foco no estado do Rio de Janeiro (RJ). Não somos empresa contratante ou órgão público. A oferta de anúncios varia ao longo do tempo; quando não há vagas públicas, os guias e canais institucionais continuam disponíveis.</p>
 <h2>Quem opera o portal</h2>
 <p>O Vagas RJ RIO é mantido por responsável editorial pessoa física, com atuação independente no Rio de Janeiro. Não há CNPJ vinculado: o contato oficial para assuntos do site, conteúdo e privacidade é o e-mail <a href="mailto:contato@vagasrj.rio.br">contato@vagasrj.rio.br</a>.</p>
 <h2>O que fazemos</h2>
 <ul>
-  <li>Organizamos vagas por cidade, empresa, categoria e palavra-chave.</li>
-  <li>Publicamos artigos no blog com orientações sobre currículo, entrevistas e segurança na candidatura.</li>
+  <li>Quando houver anúncios públicos, organizamos vagas por cidade, empresa, categoria e palavra-chave.</li>
+  <li>Publicamos <a href="/blog#guias-revisados">guias de candidatura, qualificação, documentos, transporte e segurança</a>. Os textos são independentes das vagas e remetem às fontes oficiais.</li>
   <li>Mantemos páginas claras sobre privacidade, cookies, termos de uso e contato.</li>
 </ul>
 <h2>O que não fazemos</h2>
@@ -34,13 +34,13 @@ export const institutionalPages: Record<string, { title: string; description: st
 <p><a href="mailto:contato@vagasrj.rio.br"><strong>contato@vagasrj.rio.br</strong></a></p>
 <h2>Quando entrar em contato</h2>
 <ul>
-  <li><strong>Dúvidas gerais</strong> sobre navegação, filtros ou cadastro de vagas.</li>
-  <li><strong>Correções</strong> se uma vaga estiver desatualizada, duplicada ou com link incorreto.</li>
+  <li><strong>Dúvidas gerais</strong> sobre navegação, guias, informações publicadas ou filtros.</li>
+  <li><strong>Correções</strong> se um guia tiver informação incorreta ou uma vaga estiver desatualizada, duplicada ou com link incorreto.</li>
   <li><strong>Privacidade e cookies</strong> — pedidos de esclarecimento conforme a LGPD.</li>
   <li><strong>Publicidade</strong> — questões sobre anúncios exibidos via Google AdSense, quando aplicável.</li>
 </ul>
-<p>Não atendemos por este canal processos seletivos de empresas anunciantes; para candidatura, utilize o link oficial indicado em cada vaga.</p>
-<p><a href="/vagas">Ver vagas abertas</a> · <a href="/sobre">Sobre o portal</a></p>`,
+<p>Não atendemos por este canal processos seletivos, solicitações de benefícios ou inscrições em cursos. Use o canal oficial indicado na vaga ou guia; não envie CPF, documentos médicos, senhas ou dados bancários pelo formulário.</p>
+<p><a href="/vagas">Consultar vagas</a> · <a href="/blog#guias-revisados">Guias de emprego</a> · <a href="/sobre">Sobre o portal</a></p>`,
   },
   'politica-de-privacidade': {
     title: 'Política de Privacidade',
@@ -106,7 +106,7 @@ export const institutionalPages: Record<string, { title: string; description: st
     html: `
 <p>Ao acessar o <strong>Vagas RJ RIO</strong>, você concorda com estes Termos de Uso. Se não concordar, não utilize o site.</p>
 <h2>Natureza do serviço</h2>
-<p>O Vagas RJ RIO <strong>apenas divulga oportunidades</strong> de emprego no estado do Rio de Janeiro. Não somos empregador, agência de recrutamento nem garantimos contratação.</p>
+<p>O Vagas RJ RIO <strong>divulga oportunidades quando publicamente disponíveis e publica orientações informativas</strong> sobre emprego no estado do Rio de Janeiro. Não somos empregador, agência de recrutamento nem garantimos contratação.</p>
 <h2>Candidatura</h2>
 <ul>
   <li>A candidatura é feita no site ou canal indicado pela <strong>empresa anunciante</strong>, não neste portal.</li>
