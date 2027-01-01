@@ -472,8 +472,8 @@ export const reviewedGuides: ReviewedGuide[] = [
         "https://www.gov.br/trabalho-e-emprego/pt-br/servicos/trabalhador/carteira-de-trabalho/perguntas-frequentes-carteira-de-trabalho-digital"
       ],
       [
-        "Prefeitura de Maricá — serviços oferecidos pelo SINE",
-        "https://www.marica.rj.gov.br/servicos-sine/"
+        "Prefeitura de Volta Redonda — carta de serviços do SINE",
+        "https://servicos.voltaredonda.rj.gov.br/cartaServicos/741/"
       ]
     ]
   },
@@ -551,7 +551,7 @@ export const reviewedGuides: ReviewedGuide[] = [
       {
         "title": "Maricá: diferencie atendimento de candidatura",
         "paragraphs": [
-          "O site da Prefeitura de Maricá apresenta o balcão de emprego do SINE, além de serviços relacionados à carteira de trabalho e ao seguro-desemprego. A Secretaria Municipal de Trabalho e Emprego também apresenta a Casa do Trabalhador e ações de qualificação. São serviços com funções que podem ser complementares, não a mesma coisa.",
+          "A página da Secretaria Municipal de Trabalho e Emprego de Maricá apresenta a intermediação do SINE, a Casa do Trabalhador e ações de qualificação. São serviços com funções que podem ser complementares, não a mesma coisa.",
           "Se a pessoa mora em Itaipuaçu, por exemplo, deve confirmar se o atendimento desejado é realizado na unidade procurada e se precisa agendamento ou documentos específicos. Os horários publicados em diferentes páginas oficiais podem variar; consulte a página atualizada ou confirme com a prefeitura antes de sair. Não reproduzimos listas de vagas antigas nem prometemos que todos os serviços ocorram em qualquer unidade."
         ]
       },
@@ -577,10 +577,6 @@ export const reviewedGuides: ReviewedGuide[] = [
       [
         "Gov.br — intermediação de mão de obra no estado do RJ",
         "https://www.gov.br/pt-br/servicos-estaduais/servico_estadual?id=17236"
-      ],
-      [
-        "Prefeitura de Maricá — serviços SINE",
-        "https://www.marica.rj.gov.br/servicos-sine/"
       ],
       [
         "Prefeitura de Maricá — Secretaria de Trabalho e Emprego",
@@ -625,7 +621,7 @@ export const reviewedGuides: ReviewedGuide[] = [
       {
         "title": "Se precisar de ajuda presencial",
         "paragraphs": [
-          "O serviço federal indica atendimento pela rede conveniada e por unidades de trabalho conforme a necessidade. No estado do Rio, há municípios que oferecem orientação pelo SINE. A página oficial da Prefeitura de Maricá, por exemplo, apresenta esse tipo de atendimento. Isso não significa que uma unidade municipal consiga resolver todos os tipos de recurso ou divergência. Confirme o serviço específico antes do deslocamento.",
+          "O serviço federal indica atendimento pela rede conveniada e por unidades de trabalho conforme a necessidade. No estado do Rio, há municípios que oferecem orientação pelo SINE. A carta de serviços oficial da Prefeitura de Volta Redonda, por exemplo, apresenta esse tipo de atendimento. Isso não significa que uma unidade municipal consiga resolver todos os tipos de recurso ou divergência. Confirme o serviço específico antes do deslocamento.",
           "Os canais de busca de trabalho e de seguro-desemprego têm objetivos distintos. Uma consulta de vaga não confirma aprovação do benefício, e o recebimento do benefício não garante encaminhamento. Se houver dúvida sobre seu caso individual, consulte o Ministério do Trabalho; este guia não calcula parcelas, não registra solicitações e não substitui a análise legal."
         ]
       }
@@ -640,8 +636,8 @@ export const reviewedGuides: ReviewedGuide[] = [
         "https://www.gov.br/pt-br/temas/perguntas-frequentes-seguro-desemprego"
       ],
       [
-        "Prefeitura de Maricá — serviços SINE",
-        "https://www.marica.rj.gov.br/servicos-sine/"
+        "Prefeitura de Volta Redonda — carta de serviços do SINE",
+        "https://servicos.voltaredonda.rj.gov.br/cartaServicos/741/"
       ]
     ]
   }
