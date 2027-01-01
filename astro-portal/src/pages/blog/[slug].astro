@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { articleBySlug, articleList } from '../../lib/portal';
+import { blogEditorialCover, requiresEditorialReview } from '../../lib/blog-indexing';
 import {
   buildArticleSchema,
   buildBlogPageTitle,
@@ -30,10 +31,10 @@ const title = buildBlogPageTitle(article, settings);
 const description = buildBlogPageDescription(article);
 const canonical = blogCanonical(article, settings);
 const robots = blogRobotsMeta(article, indexingOn);
-const cover = article.featuredImage?.trim() || '';
+const cover = blogEditorialCover(article);
+const inReview = requiresEditorialReview(article.slug);
 const ogImage = cover ? (cover.startsWith('http') ? cover : absoluteUrl(cover, settings)) : undefined;
 const pageUrl = baseUrl(`/blog/${article.slug}`, settings);
-const coverAbs = ogImage || absoluteUrl('/assets/img/og-vagas-rj.png', settings);
 
 const more = await articleList({ page: 1, perPage: 6, category: article.category.slug });
 const related = more.articles.filter((a) => a.slug !== article.slug).slice(0, 5);
@@ -52,7 +53,7 @@ const jsonLd = mergeJsonLd(
     settings,
   ),
   buildFaqPageSchema(faqPairs, pageUrl),
-  buildHowToSchema(article.title, article.excerpt || description, howToSteps, pageUrl, coverAbs),
+  buildHowToSchema(article.title, article.excerpt || description, howToSteps, pageUrl, ogImage),
   buildRelatedPostsItemListSchema(
     related.map((a) => ({ title: a.title, slug: a.slug })),
     settings,
@@ -66,7 +67,7 @@ const jsonLd = mergeJsonLd(
   robots={robots}
   jsonLd={jsonLd}
   ogType="article"
-  ogImage={ogImage}
+  ogImage={ogImage ?? null}
   publishedTime={formatSchemaDateTime(article.publishedAt)}
   modifiedTime={formatSchemaDateTime(article.updatedAt)}
   articleSection={article.category.name}
@@ -104,6 +105,7 @@ const jsonLd = mergeJsonLd(
             />
           </figure>
         )}
+        {inReview && <p class="panel article-review-note">Este guia está em revisão editorial. Confira os <a href="/blog">canais oficiais para buscar emprego no RJ</a>.</p>}
         <div class="panel prose article-body" set:html={article.content} />
       </article>
       {related.length > 0 && (
@@ -122,3 +124,14 @@ const jsonLd = mergeJsonLd(
     </div>
   </div>
 </BaseLayout>
+
+<style>
+  .article-review-note {
+    color: var(--text);
+    background: var(--blue-light);
+    border-color: var(--line);
+    padding: 1rem 1.25rem;
+    font-size: 0.95rem;
+  }
+  .article-review-note a { color: var(--blue); text-decoration: underline; }
+</style>

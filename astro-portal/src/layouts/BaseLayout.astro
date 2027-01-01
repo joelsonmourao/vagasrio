@@ -17,7 +17,7 @@ interface Props {
   robots?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   ogType?: 'website' | 'article';
-  ogImage?: string;
+  ogImage?: string | null;
   publishedTime?: string;
   modifiedTime?: string;
   articleSection?: string;
@@ -42,7 +42,7 @@ const canonicalAbsolute = props.canonical
       robots={robots}
       jsonLd={props.jsonLd}
       siteName={settings[SETTING_KEYS.siteName]}
-      ogImage={props.ogImage || settings[SETTING_KEYS.ogImage]}
+      ogImage={props.ogImage === null ? null : (props.ogImage || settings[SETTING_KEYS.ogImage])}
       faviconPath={settings[SETTING_KEYS.faviconPath]}
       gscVerification={settings[SETTING_KEYS.gscVerification]}
       gaCode={settings[SETTING_KEYS.gaCode]}

@@ -314,3 +314,22 @@ assert.ok(
 );
 
 console.log('public-copy: ok');
+
+for (const relativePath of [
+  '../src/pages/cidades.astro',
+  '../src/pages/categorias.astro',
+  '../src/pages/empresas/index.astro',
+  '../src/pages/vagas/estado/[uf].astro',
+]) {
+  const source = readFileSync(new URL(relativePath, import.meta.url), 'utf8');
+  assert.match(source, /robots=\{[^\n]*'noindex,follow'/);
+  assert.match(source, /servicos\/buscar-emprego-no-sistema-nacional-de-emprego-sine/);
+}
+
+const publicCityCatalogSource = readFileSync(new URL('../src/pages/cidades.astro', import.meta.url), 'utf8');
+assert.match(publicCityCatalogSource, /itemListElement: withJobs\.slice/);
+assert.match(publicCityCatalogSource, /withJobs\.map/);
+assert.doesNotMatch(publicCityCatalogSource, /Sem vagas no momento/);
+assert.match(sitemapSource, /publicCatalogPaths[\s\S]+openJobs > 0/);
+assert.match(sitemapSource, /cityCount > 0/);
+assert.match(sitemapSource, /companyCount > 0/);

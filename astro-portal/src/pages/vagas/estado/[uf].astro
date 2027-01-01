@@ -4,27 +4,43 @@ import JobCard from '../../../components/JobCard.astro';
 import Pagination from '../../../components/Pagination.astro';
 import { jobList } from '../../../lib/portal';
 import { baseUrl, siteConfig } from '../../../lib/config';
+import { paginatedPath, parsePageParam } from '../../../lib/pagination-pages';
 
 const uf = (Astro.params.uf || siteConfig.mainUf).toUpperCase();
-const page = Math.max(1, Number(Astro.url.searchParams.get('page') || 1));
-const jobsData = await jobList({ page, state: uf });
+const validRegion = uf === siteConfig.mainUf;
+const page = parsePageParam(Astro.url.searchParams.get('page'));
+const hasUnsupportedQuery = [...Astro.url.searchParams.keys()].some((key) => key !== 'page');
+const jobsData = validRegion
+  ? await jobList({ page, state: uf })
+  : { jobs: [], total: 0, page: 1, totalPages: 1 };
+const pageIsValid = page <= jobsData.totalPages;
+const listingPath = `/vagas/estado/${siteConfig.mainUf.toLowerCase()}`;
+const canonical = baseUrl(paginatedPath(listingPath, validRegion && pageIsValid && !hasUnsupportedQuery ? page : 1));
+const hasPublicJobs = validRegion && jobsData.total > 0 && pageIsValid && !hasUnsupportedQuery;
 ---
 <BaseLayout
-  title={`Vagas em ${siteConfig.mainStateName} (${uf}) - ${siteConfig.name}`}
-  description={`Oportunidades de emprego no estado ${uf}.`}
-  canonical={baseUrl(`/vagas/estado/${uf.toLowerCase()}`)}
+  title={`Vagas em ${siteConfig.mainStateName} (${siteConfig.mainUf}) - ${siteConfig.name}`}
+  description={jobsData.total > 0 ? 'Oportunidades de emprego publicadas no Rio de Janeiro.' : 'Onde buscar emprego no RJ quando não há vagas públicas no portal.'}
+  canonical={canonical}
+  robots={hasPublicJobs ? undefined : 'noindex,follow'}
 >
   <div class="page-stack">
     <header class="page-hero page-hero-compact">
       <div class="page-hero-inner">
-        <h1>Vagas em {siteConfig.mainStateName} ({uf})</h1>
+        <h1>Vagas em {siteConfig.mainStateName} ({siteConfig.mainUf})</h1>
         <p>Listagem de oportunidades em todo o estado do Rio de Janeiro.</p>
         {jobsData.total > 0 && <p class="page-hero-count">{jobsData.total} vagas</p>}
       </div>
     </header>
-    <div class="job-grid job-grid-listing">
-      {jobsData.jobs.map((job) => <JobCard job={job} />)}
-    </div>
-    <Pagination page={jobsData.page} totalPages={jobsData.totalPages} basePath={`/vagas/estado/${uf.toLowerCase()}`} />
+    {jobsData.jobs.length > 0 ? (
+      <div class="job-grid job-grid-listing">
+        {jobsData.jobs.map((job) => <JobCard job={job} />)}
+      </div>
+    ) : (
+      <section class="empty-state" aria-label="Sem resultados">
+        <p class="section-text">Nenhuma vaga pública nesta página. <a href="/blog">Veja dicas de candidatura</a> ou consulte o <a href="https://www.gov.br/pt-br/servicos/buscar-emprego-no-sistema-nacional-de-emprego-sine">SINE oficial</a>.</p>
+      </section>
+    )}
+    <Pagination page={jobsData.page} totalPages={jobsData.totalPages} basePath={listingPath} />
   </div>
 </BaseLayout>

@@ -127,6 +127,12 @@ const jsonLd = mergeJsonLd(
       </div>
     </section>
   )}
+  {data.recentPosts.length === 0 && (
+    <section class="home-section" aria-labelledby="dicas-candidatura">
+      <h2 id="dicas-candidatura">Prepare sua candidatura</h2>
+      <p><a href="/blog">Veja o roteiro para conferir local, horário e canal de inscrição</a> antes de enviar o currículo.</p>
+    </section>
+  )}
 
   <JobsFaq items={faqItems} />
 </BaseLayout>
