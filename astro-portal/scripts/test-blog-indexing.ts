@@ -93,3 +93,23 @@ assert.match(layout, /!robots.startsWith\("noindex"\)/);
 const emptyJobs = readFileSync(new URL('../src/pages/vagas/index.astro', import.meta.url), 'utf8');
 assert.match(emptyJobs, /jobsData.total === 0 && <ReviewedGuides compact/);
 console.log('editorial-navigation: ok');
+
+import { monthlyJourney } from '../src/lib/journey-comparison';
+assert.deepEqual(monthlyJourney({outMinutes:80,returnMinutes:80,days:22,dailyCost:12.34}),{minutes:3520,cents:27148});
+assert.deepEqual(monthlyJourney({outMinutes:52,returnMinutes:52,days:22,dailyCost:0}),{minutes:2288,cents:0});
+assert.deepEqual(monthlyJourney({outMinutes:0,returnMinutes:50,days:3,dailyCost:0.01}),{minutes:150,cents:3});
+for (const invalid of [
+  {outMinutes:NaN,returnMinutes:52,days:22,dailyCost:2},
+  {outMinutes:721,returnMinutes:52,days:22,dailyCost:2},
+  {outMinutes:52,returnMinutes:-1,days:22,dailyCost:2},
+  {outMinutes:52,returnMinutes:52,days:0,dailyCost:2},
+  {outMinutes:52,returnMinutes:52,days:32,dailyCost:2},
+  {outMinutes:52,returnMinutes:52,days:22,dailyCost:-1},
+  {outMinutes:52,returnMinutes:52,days:22,dailyCost:0.001},
+]) assert.equal(monthlyJourney(invalid),null);
+assert.match(guideRoute,/guide\.slug === 'comparar-trajeto-escala-trabalho-rio' && <JourneyComparison \/>/);
+const calcSource = readFileSync(new URL('../src/components/JourneyComparison.astro', import.meta.url),'utf8');
+assert.match(calcSource,/event\.preventDefault\(\)/);
+assert.match(calcSource,/aria-live="polite"/);
+assert.doesNotMatch(calcSource,/\bfetch\(|localStorage|sessionStorage/);
+console.log('journey-comparison: ok');

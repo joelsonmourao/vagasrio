@@ -1,0 +1,59 @@
+---
+---
+<section class="journey-tool" aria-labelledby="comparador-trajetos" id="comparador">
+  <h2 id="comparador-trajetos">Compare duas opções de deslocamento</h2>
+  <p>Simule as propostas que você está avaliando. Consulte o planejador e os horários atuais dos operadores para levantar os tempos reais, considerando caminhada, conexões, espera e volta no fim do turno. Informe minutos e apenas o custo diário de ida e volta que você pagaria do próprio bolso, descontado o benefício confirmado pela empresa. Não informe endereço ou outros dados pessoais.</p>
+  <form id="journey-form" autocomplete="off">
+    <div class="options">
+      {['A', 'B'].map((label) => (
+        <fieldset>
+          <legend>Proposta {label}</legend>
+          <label>Ida — minutos<input name={`out${label}`} type="number" min="0" max="720" step="1" required /></label>
+          <label>Volta — minutos<input name={`back${label}`} type="number" min="0" max="720" step="1" required /></label>
+          <label>Dias presenciais no mês<input name={`days${label}`} type="number" min="1" max="31" step="1" required /></label>
+          <label>Custo diário não coberto (R$)<input name={`cost${label}`} type="number" inputmode="decimal" min="0" max="1000" step="0.01" required /></label>
+        </fieldset>
+      ))}
+    </div>
+    <button type="button" id="compare-journeys" disabled>Comparar propostas</button>
+    <noscript><p>Se o JavaScript estiver desativado, use o cálculo manual do exemplo acima: some os minutos de ida e volta e multiplique pelos dias presenciais. Multiplique também o custo diário pelos dias.</p></noscript>
+    <div class="results" id="journey-result" role="status" aria-live="polite"></div>
+  </form>
+  <p>Esta ferramenta é uma simulação de deslocamento, não uma previsão de itinerário, tarifa ou remuneração. Os valores são calculados localmente no navegador, sem salvar ou enviar os dados. Compare também estabilidade da escala, condições de trabalho e perspectivas de crescimento.</p>
+</section>
+<script>
+import { monthlyJourney } from '../lib/journey-comparison';
+const form = document.querySelector<HTMLFormElement>('#journey-form');
+const button = document.querySelector<HTMLButtonElement>('#compare-journeys');
+const result = document.querySelector<HTMLElement>('#journey-result');
+if (form && button && result) {
+  button.disabled = false;
+  const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+  const duration = (n: number) => `${Math.floor(n / 60)} h ${n % 60} min`;
+  form.addEventListener('submit', event => event.preventDefault());
+  button.addEventListener('click', () => {
+    if (!form.reportValidity()) return;
+    const read = (name: string) => Number((form.elements.namedItem(name) as HTMLInputElement).valueAsNumber);
+    const calc = (label: string) => monthlyJourney({ outMinutes: read('out' + label), returnMinutes: read('back' + label), days: read('days' + label), dailyCost: read('cost' + label) });
+    const a = calc('A'), b = calc('B');
+    if (!a || !b) { result.textContent = 'Confira todos os campos e os limites indicados.'; return; }
+    const timeDiff = a.minutes - b.minutes, costDiff = a.cents - b.cents;
+    const timeText = timeDiff === 0 ? 'As duas opções exigem o mesmo tempo no mês.' : `A proposta ${timeDiff > 0 ? 'B' : 'A'} poupa ${duration(Math.abs(timeDiff))} por mês.`;
+    const costText = costDiff === 0 ? 'Os custos informados são iguais.' : `A proposta ${costDiff > 0 ? 'B' : 'A'} custa ${money.format(Math.abs(costDiff) / 100)} a menos por mês.`;
+    result.textContent = `Proposta A: ${duration(a.minutes)} e ${money.format(a.cents / 100)} por mês.\nProposta B: ${duration(b.minutes)} e ${money.format(b.cents / 100)} por mês.\n${timeText} ${costText}`;
+  });
+  form.addEventListener('input', () => { result.textContent = ''; });
+}
+</script>
+<style>
+.journey-tool { margin-block: 1.5rem; padding: clamp(.85rem, 3vw, 1.3rem); border: 1px solid #c9d5e0; border-radius: .8rem; }
+.options { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 14rem),1fr)); gap: 1rem; }
+fieldset { min-width: 0; border: 1px solid #c9d5e0; border-radius: .5rem; padding: .8rem; }
+legend { font-weight: 700; padding-inline: .3rem; }
+label { display: grid; margin-block: .65rem; gap: .25rem; font-size: .95rem; }
+input { box-sizing: border-box; font: inherit; width: 100%; padding: .65rem; border: 1px solid #6c7d8d; border-radius: .35rem; min-height: 44px; }
+button { font: inherit; margin-block: 1rem; padding: .7rem 1rem; min-height: 44px; color: #fff; background: #1a4a86; border-radius: .35rem; border: 0; cursor: pointer; }
+button:focus-visible,input:focus-visible { outline: 3px solid #2174bb; outline-offset: 2px; }
+button:disabled { opacity: .6; cursor: default; }
+.results { white-space: pre-line; font-weight: 600; }
+</style>

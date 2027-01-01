@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import JourneyComparison from '../../components/JourneyComparison.astro';
 import { formatGuideDate, relatedGuides, reviewedGuides } from '../../lib/reviewed-guides-rj';
 import { baseUrl, siteConfig } from '../../lib/config';
 import { getSiteSettingsSafe } from '../../lib/site-settings';
@@ -47,6 +48,7 @@ const related = relatedGuides(guide);
               {section.items && <ul>{section.items.map((item) => <li>{item}</li>)}</ul>}
             </section>
           ))}
+          {guide.slug === 'comparar-trajeto-escala-trabalho-rio' && <JourneyComparison />}
           <section>
             <h2>Fontes oficiais e próximos passos</h2>
             <ul>{guide.sources.map(([label, url]) => <li><a href={url}>{label}</a></li>)}</ul>
