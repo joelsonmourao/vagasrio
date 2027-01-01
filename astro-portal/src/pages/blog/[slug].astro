@@ -1,4 +1,5 @@
 ---
+import ReviewedGuides from '../../components/ReviewedGuides.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { articleBySlug, articleList } from '../../lib/portal';
 import { blogEditorialCover, requiresEditorialReview } from '../../lib/blog-indexing';
@@ -27,12 +28,12 @@ if (!article) return Astro.redirect('/404');
 
 const settings = await getSiteSettingsSafe();
 const indexingOn = isIndexingEnabled(settings);
-const title = buildBlogPageTitle(article, settings);
-const description = buildBlogPageDescription(article);
+const inReview = requiresEditorialReview(article.slug);
+const title = inReview ? 'Guia em revisão editorial | ' + siteConfig.name : buildBlogPageTitle(article, settings);
+const description = inReview ? 'Este guia antigo está temporariamente indisponível. Consulte os guias editoriais revisados do portal.' : buildBlogPageDescription(article);
 const canonical = blogCanonical(article, settings);
 const robots = blogRobotsMeta(article, indexingOn);
 const cover = blogEditorialCover(article);
-const inReview = requiresEditorialReview(article.slug);
 const ogImage = cover ? (cover.startsWith('http') ? cover : absoluteUrl(cover, settings)) : undefined;
 const pageUrl = baseUrl(`/blog/${article.slug}`, settings);
 
@@ -43,7 +44,7 @@ const faqPairs = extractFaqPairsFromHtml(article.content || '');
 const howToSteps = extractHowToStepsFromHtml(article.content || '');
 
 const jsonLd = mergeJsonLd(
-  buildArticleSchema(article, settings),
+  inReview ? undefined : buildArticleSchema(article, settings),
   buildBreadcrumbSchema(
     [
       { name: 'Início', path: '/' },
@@ -52,8 +53,8 @@ const jsonLd = mergeJsonLd(
     ],
     settings,
   ),
-  buildFaqPageSchema(faqPairs, pageUrl),
-  buildHowToSchema(article.title, article.excerpt || description, howToSteps, pageUrl, ogImage),
+  inReview ? undefined : buildFaqPageSchema(faqPairs, pageUrl),
+  inReview ? undefined : buildHowToSchema(article.title, article.excerpt || description, howToSteps, pageUrl, ogImage),
   buildRelatedPostsItemListSchema(
     related.map((a) => ({ title: a.title, slug: a.slug })),
     settings,
@@ -66,11 +67,11 @@ const jsonLd = mergeJsonLd(
   canonical={canonical}
   robots={robots}
   jsonLd={jsonLd}
-  ogType="article"
+  ogType={inReview ? 'website' : 'article'}
   ogImage={ogImage ?? null}
-  publishedTime={formatSchemaDateTime(article.publishedAt)}
-  modifiedTime={formatSchemaDateTime(article.updatedAt)}
-  articleSection={article.category.name}
+  publishedTime={inReview ? undefined : formatSchemaDateTime(article.publishedAt)}
+  modifiedTime={inReview ? undefined : formatSchemaDateTime(article.updatedAt)}
+  articleSection={inReview ? undefined : article.category.name}
 >
   <nav class="breadcrumb" aria-label="Navegação">
     <a href="/">Início</a><span>/</span>
@@ -78,7 +79,13 @@ const jsonLd = mergeJsonLd(
     <span>{article.title}</span>
   </nav>
 
-  <div class="article-page">
+  {inReview ? (
+    <section class="panel article-review-note">
+      <h1>Guia temporariamente indisponível</h1>
+      <p>O texto antigo “{article.title}” está em revisão e foi retirado da leitura pública. Nenhum dado do artigo foi apagado. Consulte os guias revisados abaixo.</p>
+      <ReviewedGuides />
+    </section>
+  ) : <div class="article-page">
     <div class="article-page-grid">
       {/* Sem microdata itemscope: evita Article/BlogPosting duplicado no Google */}
       <article class="article-content">
@@ -105,7 +112,6 @@ const jsonLd = mergeJsonLd(
             />
           </figure>
         )}
-        {inReview && <p class="panel article-review-note">Este guia está em revisão editorial. Confira os <a href="/blog">canais oficiais para buscar emprego no RJ</a>.</p>}
         <div class="panel prose article-body" set:html={article.content} />
       </article>
       {related.length > 0 && (
@@ -122,7 +128,7 @@ const jsonLd = mergeJsonLd(
         </aside>
       )}
     </div>
-  </div>
+  </div>}
 </BaseLayout>
 
 <style>
